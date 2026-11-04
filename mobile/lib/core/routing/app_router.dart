@@ -124,7 +124,9 @@ GoRouter createAppRouter({
               GoRoute(
                 path: AppRoutes.tasks,
                 name: 'tasks',
-                builder: (context, state) => const TasksPage(),
+                builder: (context, state) => TasksPage(
+                  initialProjectId: state.uri.queryParameters['projectId'],
+                ),
               ),
             ],
           ),

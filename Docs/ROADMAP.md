@@ -41,11 +41,11 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 3 — Projects and tasks vertical slice
 
-- [ ] Implement project list, details, create, edit, and delete flows.
-- [ ] Implement the project deletion decision: keep tasks or delete tasks.
-- [ ] Implement task list, details, create, edit, delete, and status update flows.
-- [ ] Add task status, priority, due date, project association, and independent-task handling.
-- [ ] Add loading, empty, validation, unauthorized, and retry states.
+- [x] Implement project list, details, create, edit, and delete flows.
+- [x] Implement the project deletion decision: keep tasks or delete tasks.
+- [x] Implement task list, details, create, edit, delete, and status update flows.
+- [x] Add task status, priority, due date, project association, and independent-task handling.
+- [x] Add loading, empty, validation, unauthorized, and retry states.
 
 **Exit criteria:** Core project and task journeys work end to end against the documented API, with no invented endpoints or response formats.
 
