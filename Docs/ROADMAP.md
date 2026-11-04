@@ -13,19 +13,19 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 0 — Contract and workspace alignment
 
-- [ ] Read the PRD and the complete backend API contract.
-- [ ] Confirm the mobile API base URL and development environments without changing the contract.
-- [ ] Create or open the Flutter project under `mobile/`.
-- [ ] Confirm Android and iOS builds run on a clean starter app.
+- [x] Read the PRD and the complete backend API contract.
+- [x] Confirm the mobile API base URL and development environments without changing the contract.
+- [x] Create or open the Flutter project under `mobile/`.
+- [x] Confirm Android and iOS builds run on a clean starter app.
 
 **Exit criteria:** A clean Flutter app builds for both platforms and the client configuration has a documented API base URL.
 
 ## Phase 1 — Flutter foundation
 
-- [ ] Add the approved core dependencies: BLoC/Cubit, Dio, `flutter_secure_storage`, and `go_router`.
-- [ ] Create the feature-first `data/`, `domain/`, and `presentation/` structure.
-- [ ] Add shared theme, app configuration, routing shell, and common error model.
-- [ ] Configure formatting, static analysis, and environment-safe logging.
+- [x] Add the approved core dependencies: BLoC/Cubit, Dio, `flutter_secure_storage`, and `go_router`.
+- [x] Create the feature-first `data/`, `domain/`, and `presentation/` structure.
+- [x] Add shared theme, app configuration, routing shell, and common error model.
+- [x] Configure formatting, static analysis, and environment-safe logging.
 
 **Exit criteria:** The app launches, has a stable route shell, and passes formatting and static analysis.
 
