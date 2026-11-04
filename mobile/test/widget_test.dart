@@ -106,6 +106,36 @@ void main() {
       final router = createAppRouter(
         authCubit: mockAuthCubit,
         authRepository: mockAuthRepository,
+      );
+
+      await tester.pumpWidget(
+        TaskFlowApp(
+          router: router,
+          authCubit: mockAuthCubit,
+          authRepository: mockAuthRepository,
+          projectsCubit: mockProjectsCubit,
+          projectRepository: mockProjectRepository,
+          tasksCubit: mockTasksCubit,
+          taskRepository: mockTaskRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome to Workmate!'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Unauthenticated user is redirected to Login page when navigating to protected route',
+    (WidgetTester tester) async {
+      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
+
+      final router = createAppRouter(
+        authCubit: mockAuthCubit,
+        authRepository: mockAuthRepository,
         initialLocation: AppRoutes.dashboard,
       );
 
