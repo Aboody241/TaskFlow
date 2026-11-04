@@ -30,11 +30,13 @@ class HeroSlideConfig {
 class OnboardingIllustration extends StatelessWidget {
   const OnboardingIllustration({
     required this.svgPath,
+    this.imagePath,
     this.slideIndex,
     super.key,
   });
 
   final String svgPath;
+  final String? imagePath;
   final int? slideIndex;
 
   static const List<HeroSlideConfig> configs = [
@@ -93,6 +95,11 @@ class OnboardingIllustration extends StatelessWidget {
     return 0;
   }
 
+  String get _resolvedImagePath {
+    if (imagePath != null && imagePath!.isNotEmpty) return imagePath!;
+    return svgPath.replaceAll('.svg', '.png');
+  }
+
   @override
   Widget build(BuildContext context) {
     final index = _resolvedIndex.clamp(0, configs.length - 1);
@@ -129,17 +136,26 @@ class OnboardingIllustration extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Foreground SVG component placed over the container
+                // Foreground component placed over the container (pre-rendered GPU texture for 120 FPS performance)
                 Positioned(
                   left: config.componentLeft * scale,
                   top: config.componentTop * scale,
                   width: config.componentWidth * scale,
                   height: config.componentHeight * scale,
-                  child: SvgPicture.asset(
-                    svgPath,
+                  child: Image.asset(
+                    _resolvedImagePath,
                     width: config.componentWidth * scale,
                     height: config.componentHeight * scale,
                     fit: BoxFit.contain,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (context, error, stackTrace) {
+                      return SvgPicture.asset(
+                        svgPath,
+                        width: config.componentWidth * scale,
+                        height: config.componentHeight * scale,
+                        fit: BoxFit.contain,
+                      );
+                    },
                   ),
                 ),
               ],

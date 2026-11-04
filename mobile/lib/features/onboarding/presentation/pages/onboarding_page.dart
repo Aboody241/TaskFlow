@@ -63,9 +63,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    // Warm up the SVG picture cache upfront so swiping is 100% stutter-free
+    // Warm up the SVG picture cache upfront as fallback
     for (final item in OnboardingPage.items) {
       unawaited(vg.loadPicture(SvgAssetLoader(item.svgPath), null));
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pre-cache all slide textures into GPU memory so transitions run at 120 FPS
+    for (final item in OnboardingPage.items) {
+      precacheImage(AssetImage(item.effectiveImagePath), context);
     }
   }
 
@@ -206,6 +215,7 @@ class _OnboardingSlideViewState extends State<_OnboardingSlideView>
           Expanded(
             child: OnboardingIllustration(
               svgPath: widget.item.svgPath,
+              imagePath: widget.item.effectiveImagePath,
               slideIndex: widget.index,
             ),
           ),
