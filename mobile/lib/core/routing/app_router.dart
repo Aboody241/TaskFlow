@@ -9,6 +9,7 @@ import 'package:mobile/features/auth/presentation/pages/forgot_password_page.dar
 import 'package:mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:mobile/features/auth/presentation/pages/register_page.dart';
 import 'package:mobile/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:mobile/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/projects/presentation/pages/projects_page.dart';
 import 'package:mobile/features/tasks/presentation/pages/tasks_page.dart';
@@ -20,6 +21,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
+  static const String onboarding = '/onboarding';
   static const String dashboard = '/dashboard';
   static const String projects = '/projects';
   static const String tasks = '/tasks';
@@ -66,7 +68,8 @@ GoRouter createAppRouter({
       final isAuthRoute =
           location == AppRoutes.login ||
           location == AppRoutes.register ||
-          location == AppRoutes.forgotPassword;
+          location == AppRoutes.forgotPassword ||
+          location == AppRoutes.onboarding;
 
       // If user is authenticated and attempts to visit login/register, send to dashboard
       if (isAuthenticated && isAuthRoute) {
@@ -96,6 +99,11 @@ GoRouter createAppRouter({
         name: 'forgotPassword',
         builder: (context, state) =>
             ForgotPasswordPage(authRepository: authRepository),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        name: 'onboarding',
+        builder: (context, state) => const OnboardingPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

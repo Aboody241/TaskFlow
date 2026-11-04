@@ -4,12 +4,19 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  // Brand palette
-  static const Color primary = Color(0xFF2563EB); // Royal Blue
-  static const Color primaryDark = Color(0xFF3B82F6);
-  static const Color secondary = Color(0xFF64748B); // Slate
-  static const Color backgroundLight = Color(0xFFF8FAFC);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
+  // Brand palette (from design system)
+  static const Color primary = Color(0xFF5F33E1); // Vivid Royal Purple / Accent
+  static const Color primaryGradientStart = Color(
+    0xFF7A5AF8,
+  ); // Gradient top / Figma accent
+  static const Color primaryDark = Color(0xFF4B23C8);
+  static const Color secondary = Color(0xFF6E6A7C); // Slate
+  static const Color textPrimary = Color(0xFF101828); // Deep dark
+  static const Color textSecondary = Color(0xFF475467); // Muted slate gray
+  static const Color indicatorActive = Color(0xFF7A5AF8); // Active pill bar
+  static const Color indicatorInactive = Color(0xFFEBE9FE); // Inactive pill bar
+  static const Color backgroundLight = Color(0xFFFFFFFF);
+  static const Color surfaceLight = Color(0xFFEFF0F7);
   static const Color backgroundDark = Color(0xFF0F172A);
   static const Color surfaceDark = Color(0xFF1E293B);
 
