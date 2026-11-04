@@ -31,4 +31,3 @@ class ProjectsPage extends StatelessWidget {
     );
   }
 }
-

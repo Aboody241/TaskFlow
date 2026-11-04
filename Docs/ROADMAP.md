@@ -31,11 +31,11 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 2 — Networking and authentication
 
-- [ ] Implement the shared Dio client with timeouts and contract-compatible error mapping.
-- [ ] Implement auth data sources, DTOs, repository, and Cubit.
-- [ ] Build login, registration, password-reset entry, session restoration, and logout flows.
-- [ ] Store and clear Sanctum bearer tokens only through secure storage.
-- [ ] Protect authenticated routes with `go_router` redirects.
+- [x] Implement the shared Dio client with timeouts and contract-compatible error mapping.
+- [x] Implement auth data sources, DTOs, repository, and Cubit.
+- [x] Build login, registration, password-reset entry, session restoration, and logout flows.
+- [x] Store and clear Sanctum bearer tokens only through secure storage.
+- [x] Protect authenticated routes with `go_router` redirects.
 
 **Exit criteria:** A user can authenticate, restart the app with the session restored, reach protected screens, and log out safely.
 

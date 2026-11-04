@@ -1,0 +1,88 @@
+import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/network/api_endpoints.dart';
+import 'package:mobile/features/auth/data/models/auth_response_dto.dart';
+import 'package:mobile/features/auth/data/models/user_dto.dart';
+
+abstract class AuthRemoteDataSource {
+  Future<AuthResponseDto> login({
+    required String email,
+    required String password,
+  });
+
+  Future<AuthResponseDto> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  });
+
+  Future<UserDto> getMe();
+
+  Future<void> logout();
+
+  Future<void> forgotPassword({required String email});
+}
+
+class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+  const AuthRemoteDataSourceImpl({required this.client});
+
+  final ApiClient client;
+
+  @override
+  Future<AuthResponseDto> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await client.send(
+      (dio) => dio.post(
+        ApiEndpoints.login,
+        data: {'email': email, 'password': password},
+      ),
+    );
+
+    return AuthResponseDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AuthResponseDto> register({
+    required String name,
+    required String email,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final response = await client.send(
+      (dio) => dio.post(
+        ApiEndpoints.register,
+        data: {
+          'name': name,
+          'email': email,
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        },
+      ),
+    );
+
+    return AuthResponseDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<UserDto> getMe() async {
+    final response = await client.send((dio) => dio.get(ApiEndpoints.me));
+
+    final data =
+        (response.data as Map<String, dynamic>)['data'] as Map<String, dynamic>;
+    return UserDto.fromJson(data);
+  }
+
+  @override
+  Future<void> logout() async {
+    await client.send((dio) => dio.post(ApiEndpoints.logout));
+  }
+
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    await client.send(
+      (dio) => dio.post(ApiEndpoints.forgotPassword, data: {'email': email}),
+    );
+  }
+}

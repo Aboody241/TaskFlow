@@ -31,4 +31,3 @@ class TasksPage extends StatelessWidget {
     );
   }
 }
-

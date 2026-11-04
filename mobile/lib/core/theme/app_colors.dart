@@ -23,4 +23,3 @@ class AppColors {
   static const Color priorityMedium = Color(0xFFD97706); // Amber
   static const Color priorityHigh = Color(0xFFDC2626); // Crimson
 }
-

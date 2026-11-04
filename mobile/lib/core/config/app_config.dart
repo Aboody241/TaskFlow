@@ -34,4 +34,3 @@ class AppConfig {
     return const AppConfig(apiBaseUrl: 'http://localhost:8000/api/v1');
   }
 }
-

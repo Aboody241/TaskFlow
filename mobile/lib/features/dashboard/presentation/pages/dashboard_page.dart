@@ -31,4 +31,3 @@ class DashboardPage extends StatelessWidget {
     );
   }
 }
-
