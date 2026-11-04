@@ -68,7 +68,7 @@ void main() {
     email: 'user@example.com',
   );
 
-  testWidgets('Unauthenticated user is redirected to Login page', (
+  testWidgets('Unauthenticated user starts on Onboarding screen by default', (
     WidgetTester tester,
   ) async {
     when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
@@ -77,7 +77,6 @@ void main() {
     final router = createAppRouter(
       authCubit: mockAuthCubit,
       authRepository: mockAuthRepository,
-      initialLocation: AppRoutes.dashboard,
     );
 
     await tester.pumpWidget(
@@ -93,9 +92,40 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('TaskFlow'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Welcome to Workmate!'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
   });
+
+  testWidgets(
+    'Unauthenticated user is redirected to Login page when navigating to protected route',
+    (WidgetTester tester) async {
+      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
+
+      final router = createAppRouter(
+        authCubit: mockAuthCubit,
+        authRepository: mockAuthRepository,
+        initialLocation: AppRoutes.dashboard,
+      );
+
+      await tester.pumpWidget(
+        TaskFlowApp(
+          router: router,
+          authCubit: mockAuthCubit,
+          authRepository: mockAuthRepository,
+          projectsCubit: mockProjectsCubit,
+          projectRepository: mockProjectRepository,
+          tasksCubit: mockTasksCubit,
+          taskRepository: mockTaskRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('TaskFlow'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+    },
+  );
 
   testWidgets('Authenticated user reaches Dashboard and can navigate tabs', (
     WidgetTester tester,

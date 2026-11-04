@@ -52,7 +52,7 @@ class GoRouterRefreshStream extends ChangeNotifier {
 GoRouter createAppRouter({
   required AuthCubit authCubit,
   required AuthRepository authRepository,
-  String initialLocation = AppRoutes.dashboard,
+  String initialLocation = AppRoutes.onboarding,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
