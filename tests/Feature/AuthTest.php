@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Tests\TestCase;
+
+class AuthTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_user_can_register_with_valid_data(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Abdullah',
+            'email' => 'abdullah@example.com',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Authenticated successfully',
+            ])
+            ->assertJsonStructure([
+                'data' => [
+                    'user' => ['id', 'name', 'email'],
+                    'token',
+                ],
+            ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'abdullah@example.com',
+            'name' => 'Abdullah',
+        ]);
+    }
+
+    public function test_duplicate_email_registration_is_rejected(): void
+    {
+        User::factory()->create(['email' => 'abdullah@example.com']);
+
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Another User',
+            'email' => 'abdullah@example.com',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+                'message' => 'The given data was invalid.',
+            ])
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_invalid_registration_fields_return_422(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => '',
+            'email' => 'not-an-email',
+            'password' => 'short',
+            'password_confirmation' => 'mismatch',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+            ])
+            ->assertJsonValidationErrors(['name', 'email', 'password']);
+    }
+
+    public function test_user_can_login_with_correct_credentials(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'user@example.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'user@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Authenticated successfully',
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'email' => $user->email,
+                    ],
+                ],
+            ])
+            ->assertJsonStructure([
+                'data' => ['token'],
+            ]);
+    }
+
+    public function test_incorrect_credentials_are_rejected(): void
+    {
+        User::factory()->create([
+            'email' => 'user@example.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'user@example.com',
+            'password' => 'wrong-password',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+            ])
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_logout_revokes_current_token(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/v1/auth/logout');
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Logged out successfully',
+            ]);
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_protected_routes_reject_unauthenticated_requests(): void
+    {
+        $response = $this->getJson('/api/v1/auth/me');
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Unauthenticated.',
+            ]);
+    }
+
+    public function test_me_returns_safe_user_fields(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Abdullah Profile',
+            'email' => 'profile@example.com',
+        ]);
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/v1/auth/me');
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Profile retrieved successfully',
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => 'Abdullah Profile',
+                        'email' => 'profile@example.com',
+                    ],
+                ],
+            ]);
+
+        $response->assertJsonMissing(['password', 'remember_token']);
+    }
+
+    public function test_forgot_and_reset_password_flow(): void
+    {
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        // Request reset link
+        $forgotResponse = $this->postJson('/api/v1/auth/forgot-password', [
+            'email' => 'reset@example.com',
+        ]);
+
+        $forgotResponse->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+            ]);
+
+        // Broker generated token
+        $token = Password::broker()->createToken($user);
+
+        // Reset password
+        $resetResponse = $this->postJson('/api/v1/auth/reset-password', [
+            'token' => $token,
+            'email' => 'reset@example.com',
+            'password' => 'new-password123',
+            'password_confirmation' => 'new-password123',
+        ]);
+
+        $resetResponse->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+            ]);
+
+        // Verify login works with new password
+        $user->refresh();
+        $this->assertTrue(Hash::check('new-password123', $user->password));
+    }
+}
+
