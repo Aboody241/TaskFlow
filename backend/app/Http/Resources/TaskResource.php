@@ -29,4 +29,3 @@ class TaskResource extends JsonResource
         ];
     }
 }
-

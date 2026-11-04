@@ -67,4 +67,3 @@ trait ApiResponse
         return response()->json($response, $statusCode);
     }
 }
-

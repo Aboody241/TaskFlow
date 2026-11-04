@@ -60,4 +60,3 @@ class DashboardController extends Controller
         ], 'Dashboard data retrieved successfully');
     }
 }
-

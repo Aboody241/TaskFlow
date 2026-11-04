@@ -102,4 +102,3 @@ class ProjectController extends Controller
         return response()->noContent();
     }
 }
-

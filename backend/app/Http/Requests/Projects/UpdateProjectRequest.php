@@ -19,4 +19,3 @@ class UpdateProjectRequest extends FormRequest
         ];
     }
 }
-

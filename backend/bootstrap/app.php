@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -58,6 +59,22 @@ return Application::configure(basePath: dirname(__DIR__))
                     'success' => false,
                     'message' => 'Too many requests. Please try again later.',
                 ], 429);
+            }
+        });
+
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if (($request->is('api/*') || $request->expectsJson()) && ! config('app.debug')) {
+                if ($e instanceof HttpExceptionInterface) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $e->getMessage() ?: 'An error occurred.',
+                    ], $e->getStatusCode());
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Server error.',
+                ], 500);
             }
         });
     })->create();

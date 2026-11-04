@@ -30,4 +30,3 @@ class UpdateTaskRequest extends FormRequest
         ];
     }
 }
-

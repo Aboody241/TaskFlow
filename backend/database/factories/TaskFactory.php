@@ -66,4 +66,3 @@ class TaskFactory extends Factory
         ]);
     }
 }
-

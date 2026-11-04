@@ -22,4 +22,3 @@ class ProjectFactory extends Factory
         ];
     }
 }
-

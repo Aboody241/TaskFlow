@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class OwnershipAndAuthorizationTest extends TestCase
@@ -142,5 +145,39 @@ class OwnershipAndAuthorizationTest extends TestCase
 
         $tasksResponse->assertStatus(200)
             ->assertJsonCount(0, 'data');
+    }
+
+    public function test_user_cannot_update_task_to_another_users_project(): void
+    {
+        $taskA = Task::factory()->create(['user_id' => $this->userA->id]);
+        $projectB = Project::factory()->create(['user_id' => $this->userB->id]);
+
+        $response = $this->withHeaders($this->authHeaders($this->tokenA))
+            ->putJson("/api/v1/tasks/{$taskA->id}", [
+                'title' => 'Updated Task',
+                'project_id' => $projectB->id,
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['project_id']);
+    }
+
+    public function test_database_trigger_blocks_direct_cross_user_project_assignment(): void
+    {
+        $projectB = Project::factory()->create(['user_id' => $this->userB->id]);
+
+        $this->expectException(QueryException::class);
+
+        // Attempt direct low-level DB insert violating project user_id
+        DB::table('tasks')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->userA->id,
+            'project_id' => $projectB->id,
+            'title' => 'Bypassed Task',
+            'status' => 'todo',
+            'priority' => 'medium',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 }

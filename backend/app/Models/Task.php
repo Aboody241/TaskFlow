@@ -70,4 +70,3 @@ class Task extends Model
         });
     }
 }
-

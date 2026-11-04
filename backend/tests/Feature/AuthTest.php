@@ -173,7 +173,30 @@ class AuthTest extends TestCase
                 ],
             ]);
 
-        $response->assertJsonMissing(['password', 'remember_token']);
+        $response->assertJsonMissing(['token', 'password', 'remember_token']);
+    }
+
+    public function test_auth_rate_limiting_throttles_excessive_requests(): void
+    {
+        // 10 attempts allowed per minute on /api/v1/auth/*
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/v1/auth/login', [
+                'email' => 'ratelimit@example.com',
+                'password' => 'wrong-pass',
+            ]);
+        }
+
+        // 11th attempt must be throttled
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'ratelimit@example.com',
+            'password' => 'wrong-pass',
+        ]);
+
+        $response->assertStatus(429)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Too many requests. Please try again later.',
+            ]);
     }
 
     public function test_forgot_and_reset_password_flow(): void
@@ -211,4 +234,3 @@ class AuthTest extends TestCase
         $this->assertTrue(Hash::check('new-password123', $user->password));
     }
 }
-

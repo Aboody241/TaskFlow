@@ -20,4 +20,3 @@ class UpdateTaskStatusRequest extends FormRequest
         ];
     }
 }
-

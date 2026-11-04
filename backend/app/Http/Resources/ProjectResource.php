@@ -38,4 +38,3 @@ class ProjectResource extends JsonResource
         ];
     }
 }
-

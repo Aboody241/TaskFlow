@@ -29,4 +29,3 @@ class TaskIndexRequest extends FormRequest
         ];
     }
 }
-

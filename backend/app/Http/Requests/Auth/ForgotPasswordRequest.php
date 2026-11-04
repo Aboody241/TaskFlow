@@ -18,4 +18,3 @@ class ForgotPasswordRequest extends FormRequest
         ];
     }
 }
-

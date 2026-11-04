@@ -20,4 +20,3 @@ class DeleteProjectRequest extends FormRequest
         ];
     }
 }
-
