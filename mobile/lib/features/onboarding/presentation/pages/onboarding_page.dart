@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -8,7 +10,7 @@ import 'package:mobile/features/onboarding/presentation/widgets/onboarding_actio
 import 'package:mobile/features/onboarding/presentation/widgets/onboarding_illustration.dart';
 import 'package:mobile/features/onboarding/presentation/widgets/onboarding_page_indicator.dart';
 
-/// Full onboarding flow recreating the Figma design screens.
+/// Full onboarding flow recreating the Figma design screens with high-performance animations.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -56,43 +58,51 @@ class OnboardingPage extends StatefulWidget {
 
 class _OnboardingPageState extends State<OnboardingPage> {
   final PageController _pageController = PageController();
-  int _currentIndex = 0;
+  final ValueNotifier<int> _currentIndexNotifier = ValueNotifier<int>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    // Warm up the SVG picture cache upfront so swiping is 100% stutter-free
+    for (final item in OnboardingPage.items) {
+      unawaited(vg.loadPicture(SvgAssetLoader(item.svgPath), null));
+    }
+  }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _currentIndexNotifier.dispose();
     super.dispose();
   }
 
   void _onNext() {
-    if (_currentIndex < OnboardingPage.items.length - 1) {
+    final current = _currentIndexNotifier.value;
+    if (current < OnboardingPage.items.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOutCubic,
       );
     } else {
-      // Final slide "Sign In"
       context.go(AppRoutes.login);
     }
   }
 
   void _onSkipOrSignUp() {
-    if (_currentIndex < OnboardingPage.items.length - 1) {
-      // Skip directly to the final slide
+    final current = _currentIndexNotifier.value;
+    if (current < OnboardingPage.items.length - 1) {
       _pageController.animateToPage(
         OnboardingPage.items.length - 1,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
       );
     } else {
-      // Final slide "Sign Up"
       context.push(AppRoutes.register);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Set status bar to light icons since top illustration has a purple gradient
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -101,94 +111,123 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     );
 
-    final currentItem = OnboardingPage.items[_currentIndex];
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          // Illustration + Text inside PageView for smooth swiping
+          // Illustration + Text inside PageView with hardware layer caching
           Expanded(
             child: PageView.builder(
               controller: _pageController,
               itemCount: OnboardingPage.items.length,
+              physics: const ClampingScrollPhysics(),
               onPageChanged: (index) {
-                setState(() => _currentIndex = index);
+                _currentIndexNotifier.value = index;
               },
               itemBuilder: (context, index) {
-                final item = OnboardingPage.items[index];
-                return Column(
-                  children: [
-                    Expanded(
-                      child: OnboardingIllustration(svgPath: item.svgPath),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(height: 12),
-                          Text(
-                            item.title,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                              height: 1.25,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            item.subtitle,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.textSecondary,
-                              height: 1.45,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                      ),
-                    ),
-                  ],
+                return _OnboardingSlideView(
+                  key: ValueKey('slide_$index'),
+                  item: OnboardingPage.items[index],
                 );
               },
             ),
           ),
-          // Persistent Bottom Navigation Area (Indicator & Action Buttons)
+          // Isolated Bottom Navigation Area listening to index changes without rebuilding PageView
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(32.0, 0, 32.0, 16.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: currentItem.showIndicator
-                        ? OnboardingPageIndicator(
-                            key: const ValueKey('indicator'),
-                            currentIndex: _currentIndex,
-                            totalCount: 3,
-                          )
-                        : const SizedBox(
-                            key: ValueKey('empty_indicator'),
-                            height: 4,
-                          ),
-                  ),
-                  const SizedBox(height: 24),
-                  OnboardingActionButtons(
-                    primaryText: currentItem.primaryButtonText,
-                    secondaryText: currentItem.secondaryButtonText,
-                    onPrimaryTap: _onNext,
-                    onSecondaryTap: _onSkipOrSignUp,
-                  ),
-                ],
+              child: ValueListenableBuilder<int>(
+                valueListenable: _currentIndexNotifier,
+                builder: (context, currentIndex, _) {
+                  final item = OnboardingPage.items[currentIndex];
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: item.showIndicator
+                            ? OnboardingPageIndicator(
+                                key: const ValueKey('indicator'),
+                                currentIndex: currentIndex,
+                                totalCount: 3,
+                              )
+                            : const SizedBox(
+                                key: ValueKey('empty_indicator'),
+                                height: 4,
+                              ),
+                      ),
+                      const SizedBox(height: 24),
+                      OnboardingActionButtons(
+                        primaryText: item.primaryButtonText,
+                        secondaryText: item.secondaryButtonText,
+                        onPrimaryTap: _onNext,
+                        onSecondaryTap: _onSkipOrSignUp,
+                      ),
+                    ],
+                  );
+                },
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Slide view maintaining keep-alive state and a dedicated GPU repaint boundary.
+class _OnboardingSlideView extends StatefulWidget {
+  const _OnboardingSlideView({required this.item, super.key});
+
+  final OnboardingItem item;
+
+  @override
+  State<_OnboardingSlideView> createState() => _OnboardingSlideViewState();
+}
+
+class _OnboardingSlideViewState extends State<_OnboardingSlideView>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return RepaintBoundary(
+      child: Column(
+        children: [
+          Expanded(child: OnboardingIllustration(svgPath: widget.item.svgPath)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 12),
+                Text(
+                  widget.item.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                    height: 1.25,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.item.subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
             ),
           ),
         ],
