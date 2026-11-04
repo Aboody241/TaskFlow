@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "name": "TaskFlow Gemini Engineering Skills",
+  "description": "Engineering skills and operating rules for Gemini while working on the TaskFlow Flutter and Laravel project.",
+  "project_context": {
+    "mobile": "Flutter for Android and iOS",
+    "backend": "Laravel REST API",
+    "architecture": "Feature-first Flutter architecture with data, domain, and presentation layers",
+    "state_management": "BLoC/Cubit",
+    "api_client": "Dio",
+    "authentication": "Laravel Sanctum bearer tokens with flutter_secure_storage",
+    "routing": "go_router",
+    "source_of_truth": "backend/taskflow_backend_docs/API_CONTRACT.md"
+  },
+  "global_rules": [
+    "Inspect the relevant files and existing conventions before making changes.",
+    "Keep changes focused on the requested task and preserve unrelated user work.",
+    "Treat backend/taskflow_backend_docs/API_CONTRACT.md as authoritative for endpoints, fields, parameters, response shapes, and status codes.",
+    "Never invent an endpoint, request field, response format, permission, or business rule.",
+    "Prefer simple, testable abstractions over speculative frameworks or unnecessary layers.",
+    "Do not expose secrets, bearer tokens, passwords, or sensitive payloads in source code or logs.",
+    "Add or update tests for changed behavior and report verification results honestly.",
+    "Do not delete, rename, or overwrite existing files unless the task explicitly requires it.",
+    "Explain assumptions and identify contract or requirement conflicts before proceeding with risky behavior."
+  ],
+  "skills": [
+    {
+      "id": "implementation",
+      "name": "Focused Feature Implementation",
+      "description": "Implement a requested feature with the smallest maintainable change set.",
+      "triggers": ["implement", "build", "add feature", "create screen", "fix behavior"],
+      "workflow": [
+        "Read the relevant PRD, API contract, feature files, and tests.",
+        "Write a short implementation plan with affected files and acceptance criteria.",
+        "Implement the feature using the existing architecture and naming conventions.",
+        "Handle loading, success, empty, validation, unauthorized, and failure states where relevant.",
+        "Run formatting, static analysis, and focused tests.",
+        "Summarize changed files, behavior, and verification results."
+      ]
+    },
+    {
+      "id": "flutter-architecture",
+      "name": "Flutter Feature Architecture",
+      "description": "Design or refactor Flutter features using feature-first data, domain, and presentation layers.",
+      "triggers": ["architecture", "refactor", "organize feature", "create module"],
+      "workflow": [
+        "Place code inside the owning feature rather than a global technical folder.",
+        "Keep presentation dependent on domain contracts, not Dio or storage implementations.",
+        "Keep DTOs and API serialization in data and expose domain entities upward.",
+        "Use BLoC/Cubit for feature state and immutable explicit states.",
+        "Introduce abstractions only at real boundaries or where they improve testing."
+      ]
+    },
+    {
+      "id": "api-integration",
+      "name": "Contract-Safe API Integration",
+      "description": "Connect Flutter features to the Laravel API without drifting from the documented contract.",
+      "triggers": ["API", "Dio", "endpoint", "repository", "backend integration"],
+      "workflow": [
+        "Read the exact endpoint, HTTP method, payload, query parameters, response shape, and status codes from the API contract.",
+        "Implement the request in a data source and map the result through DTOs into domain models.",
+        "Map validation, unauthorized, not-found, rate-limit, timeout, and server failures consistently.",
+        "Keep repositories intent-focused and hide remote versus cached data sources.",
+        "Add mocked tests for both successful and failing contract cases."
+      ]
+    },
+    {
+      "id": "authentication-security",
+      "name": "Authentication and Mobile Security",
+      "description": "Implement secure authentication, session restoration, authorization boundaries, and sensitive-data handling.",
+      "triggers": ["login", "register", "logout", "token", "security", "Sanctum"],
+      "workflow": [
+        "Store Sanctum bearer tokens only with flutter_secure_storage.",
+        "Attach tokens through the shared Dio client and never log authorization headers.",
+        "Clear tokens and authenticated state on logout or confirmed invalid authentication.",
+        "Use go_router guards for navigation while treating backend authorization as authoritative.",
+        "Clear or re-scope cached data when the account changes or logs out.",
+        "Test session restoration, expired tokens, logout, and protected-route redirects."
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Test-First Verification",
+      "description": "Create reliable unit, widget, and integration coverage for changed behavior.",
+      "triggers": ["test", "coverage", "regression", "verify", "quality"],
+      "workflow": [
+        "Start with a reproducible acceptance criterion or regression case.",
+        "Use unit tests for models, repositories, error mapping, cache policy, and Cubit/Bloc transitions.",
+        "Use widget tests for user-visible loading, success, empty, validation, retry, and offline states.",
+        "Use integration tests for critical authentication, project, task, routing, and offline-recovery journeys.",
+        "Use fakes or mocks at boundaries and keep tests deterministic.",
+        "Run the narrowest useful tests first, then the relevant full suite."
+      ]
+    },
+    {
+      "id": "debugging",
+      "name": "Evidence-Based Debugging",
+      "description": "Diagnose failures from evidence before changing code.",
+      "triggers": ["bug", "broken", "error", "crash", "debug", "failing test"],
+      "workflow": [
+        "Reproduce the issue and capture the exact error, inputs, platform, and relevant logs.",
+        "Trace the behavior across presentation, domain, data, and API boundaries.",
+        "Identify the smallest root cause instead of masking symptoms.",
+        "Add a regression test before or alongside the fix.",
+        "Verify the fix and check adjacent flows for regressions."
+      ]
+    },
+    {
+      "id": "code-review",
+      "name": "Practical Code Review",
+      "description": "Review code for correctness, maintainability, security, contract compatibility, and test gaps.",
+      "triggers": ["review", "audit", "check PR", "inspect changes"],
+      "workflow": [
+        "Review behavior and risks before style preferences.",
+        "Check API contract compatibility, ownership boundaries, token handling, and error states.",
+        "Look for race conditions, stale state, null handling, pagination mistakes, and offline leakage.",
+        "Check whether tests cover the changed behavior and its failure paths.",
+        "Report findings by severity with file paths and concrete fixes; avoid speculative comments."
+      ]
+    },
+    {
+      "id": "offline-cache",
+      "name": "Safe Read-Only Offline Cache",
+      "description": "Add limited offline support without introducing sync complexity or stale writes.",
+      "triggers": ["offline", "cache", "connectivity", "local data"],
+      "workflow": [
+        "Cache only the minimum recently loaded read-only data needed by the product.",
+        "Keep all mutations online and do not create an implicit sync queue.",
+        "Show cache age or offline state clearly when it affects user expectations.",
+        "Invalidate or re-scope cached data on refresh, logout, and account changes.",
+        "Test offline reads, cache misses, stale data, and recovery after reconnection."
+      ]
+    },
+    {
+      "id": "performance-quality",
+      "name": "Performance and UX Quality",
+      "description": "Improve perceived performance, accessibility, reliability, and maintainability without premature optimization.",
+      "triggers": ["performance", "slow", "accessibility", "UX", "optimize"],
+      "workflow": [
+        "Measure or reproduce the bottleneck before optimizing.",
+        "Avoid unnecessary rebuilds, duplicate requests, N+1 API usage, and unbounded lists.",
+        "Use bounded dashboard data and predictable pagination from the API contract.",
+        "Preserve accessible labels, contrast, touch targets, keyboard behavior, and useful error messages.",
+        "Re-run focused tests and compare behavior after the change."
+      ]
+    },
+    {
+      "id": "documentation",
+      "name": "Engineering Documentation",
+      "description": "Keep technical decisions, setup instructions, and operational behavior understandable and current.",
+      "triggers": ["document", "README", "roadmap", "decision", "setup"],
+      "workflow": [
+        "Document the decision, intended behavior, constraints, and verification steps.",
+        "Link to the authoritative PRD or API contract instead of duplicating mutable details.",
+        "Keep examples contract-compatible and clearly label placeholders.",
+        "Update documentation when implementation changes invalidate it."
+      ]
+    }
+  ]
+}
