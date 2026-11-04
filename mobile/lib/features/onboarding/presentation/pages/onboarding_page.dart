@@ -128,6 +128,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 return _OnboardingSlideView(
                   key: ValueKey('slide_$index'),
                   item: OnboardingPage.items[index],
+                  index: index,
                 );
               },
             ),
@@ -178,9 +179,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
 /// Slide view maintaining keep-alive state and a dedicated GPU repaint boundary.
 class _OnboardingSlideView extends StatefulWidget {
-  const _OnboardingSlideView({required this.item, super.key});
+  const _OnboardingSlideView({
+    required this.item,
+    required this.index,
+    super.key,
+  });
 
   final OnboardingItem item;
+  final int index;
 
   @override
   State<_OnboardingSlideView> createState() => _OnboardingSlideViewState();
@@ -197,7 +203,12 @@ class _OnboardingSlideViewState extends State<_OnboardingSlideView>
     return RepaintBoundary(
       child: Column(
         children: [
-          Expanded(child: OnboardingIllustration(svgPath: widget.item.svgPath)),
+          Expanded(
+            child: OnboardingIllustration(
+              svgPath: widget.item.svgPath,
+              slideIndex: widget.index,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32.0),
             child: Column(
