@@ -64,11 +64,11 @@ class OnboardingIllustration extends StatelessWidget {
     ),
     // Slide 2: Onboard3 - Plan for Success
     HeroSlideConfig(
-      containerLeft: 0.0,
+      containerLeft: 16.0,
       containerTop: -47.0,
       containerWidth: 579.0,
       containerHeight: 500.0,
-      componentLeft: 33.0,
+      componentLeft: 53.0,
       componentTop: 109.0,
       componentWidth: 293.0,
       componentHeight: 409.0,
@@ -79,7 +79,7 @@ class OnboardingIllustration extends StatelessWidget {
       containerTop: -141.0,
       containerWidth: 579.0,
       containerHeight: 663.0,
-      componentLeft: 0.0,
+      componentLeft: 10.0,
       componentTop: 96.418,
       componentWidth: 362.0,
       componentHeight: 551.0,
