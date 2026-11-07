@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_state.dart';
+import 'package:mobile/features/auth/presentation/widgets/widgets.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -17,6 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = true;
 
   @override
   void dispose() {
@@ -36,141 +38,147 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24.0,
-              vertical: 32.0,
-            ),
-            child: BlocConsumer<AuthCubit, AuthState>(
-              listener: (context, state) {
-                if (state is AuthError) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(state.message),
-                      backgroundColor: Theme.of(context).colorScheme.error,
-                    ),
-                  );
-                }
-              },
-              builder: (context, state) {
-                final isLoading = state is AuthLoading;
-                final fieldErrors = state is AuthError
-                    ? state.fieldErrors
-                    : null;
+    return AuthScaffold(
+      child: BlocConsumer<AuthCubit, AuthState>(
+        listener: (context, state) {
+          if (state is AuthError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is AuthLoading;
+          final fieldErrors = state is AuthError ? state.fieldErrors : null;
 
-                return Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Icon(Icons.task_alt, size: 72, color: Colors.blue),
-                      const SizedBox(height: 16),
-                      Text(
-                        'TaskFlow',
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
+          return Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthHeader(
+                  title: 'Sign In',
+                  subtitle: 'Sign in to my account',
+                ),
+                const SizedBox(height: 28),
+                AuthTextField(
+                  inputKey: const Key('login_email_input'),
+                  controller: _emailController,
+                  label: 'Email',
+                  hintText: 'My Email',
+                  prefixSvgAsset: 'assets/auth/email_icon.svg',
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  errorText: fieldErrors?['email']?.join('\n'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Email is required';
+                    }
+                    if (!value.contains('@')) {
+                      return 'Please enter a valid email address';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 18),
+                AuthTextField(
+                  inputKey: const Key('login_password_input'),
+                  controller: _passwordController,
+                  label: 'Password',
+                  hintText: 'My Password',
+                  prefixSvgAsset: 'assets/auth/lead.svg',
+                  obscureSvgAsset: 'assets/auth/Property 1=linear.svg',
+                  obscureText: _obscurePassword,
+                  onToggleObscure: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                  errorText: fieldErrors?['password']?.join('\n'),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Password is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: RememberMeCheckbox(
+                        checkboxKey: const Key('login_remember_me'),
+                        value: _rememberMe,
+                        onChanged: (val) => setState(() => _rememberMe = val),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Organize your personal projects & tasks',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 36),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: const Icon(Icons.email_outlined),
-                          errorText: fieldErrors?['email']?.join('\n'),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Email is required';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Please enter a valid email address';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          errorText: fieldErrors?['password']?.join('\n'),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_off
-                                  : Icons.visibility,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Password is required';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () =>
-                              context.push(AppRoutes.forgotPassword),
-                          child: const Text('Forgot password?'),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      key: const Key('login_forgot_password'),
+                      onTap: () => context.push(AppRoutes.forgotPassword),
+                      child: const Text(
+                        'Forgot Password',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF7A5AF8),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: isLoading ? null : _submit,
-                        child: isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Sign In'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                AuthPrimaryButton(
+                  buttonKey: const Key('login_submit_button'),
+                  label: 'Sign In',
+                  isLoading: isLoading,
+                  onPressed: _submit,
+                ),
+                const SizedBox(height: 24),
+                const AuthDivider(text: 'OR'),
+                const SizedBox(height: 24),
+                AuthSecondaryButton(
+                  buttonKey: const Key('login_employee_id_button'),
+                  label: 'Sign in With Employee ID',
+                  svgAsset: 'assets/auth/elp_id.svg',
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Employee ID sign in coming soon'),
                       ),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text("Don't have an account?"),
-                          TextButton(
-                            onPressed: () => context.push(AppRoutes.register),
-                            child: const Text('Sign Up'),
-                          ),
-                        ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                AuthSecondaryButton(
+                  buttonKey: const Key('login_phone_button'),
+                  label: 'Sign in With Phone',
+                  svgAsset: 'assets/auth/phone.svg',
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Phone sign in coming soon'),
                       ),
-                    ],
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+                const SizedBox(height: 28),
+                AuthFooter(
+                  actionKey: const Key('login_sign_up_link'),
+                  promptText: "Don't have an account?",
+                  actionText: 'Sign Up Here',
+                  onActionTap: () => context.push(AppRoutes.register),
+                ),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

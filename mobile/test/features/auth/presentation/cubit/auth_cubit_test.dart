@@ -94,7 +94,7 @@ void main() {
           () => mockRepository.login(email: 'invalid', password: '123'),
         ).thenThrow(
           const ValidationException(
-            'The given data was invalid.',
+            'Invalid username or password',
             fieldErrors: {
               'email': ['The email field must be a valid email address.'],
             },
@@ -106,7 +106,7 @@ void main() {
       expect: () => [
         const AuthLoading(),
         const AuthError(
-          'The given data was invalid.',
+          'Invalid username or password',
           fieldErrors: {
             'email': ['The email field must be a valid email address.'],
           },

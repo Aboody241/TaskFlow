@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/errors/exceptions.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:mobile/features/auth/presentation/widgets/widgets.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({required this.authRepository, super.key});
@@ -72,20 +73,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_reset, size: 64, color: Colors.blue),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Forgot Password',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+                  const Icon(
+                    Icons.lock_reset,
+                    size: 64,
+                    color: Color(0xFF7A5AF8),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Enter your registered email address to receive reset instructions.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: 16),
+                  const AuthHeader(
+                    title: 'Forgot Password',
+                    subtitle:
+                        'Enter your registered email address to receive reset instructions.',
                   ),
                   const SizedBox(height: 24),
                   if (_message != null)
@@ -116,13 +113,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         style: TextStyle(color: Colors.red.shade800),
                       ),
                     ),
-                  TextFormField(
+                  AuthTextField(
                     controller: _emailController,
+                    labelText: 'Email Address',
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address',
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
+                    prefixIcon: const Icon(Icons.email_outlined),
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
                         return 'Email is required';
@@ -134,18 +131,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     },
                   ),
                   const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _isLoading ? null : _submit,
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text('Send Reset Instructions'),
+                  AuthPrimaryButton(
+                    label: 'Send Reset Instructions',
+                    isLoading: _isLoading,
+                    onPressed: _submit,
                   ),
                 ],
               ),

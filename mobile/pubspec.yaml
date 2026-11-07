@@ -68,7 +68,8 @@ flutter:
 
   assets:
     - assets/onboarding/components/
-    - assets/onboarding/screens/
+    - assets/auth/
+    - assets/logos/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

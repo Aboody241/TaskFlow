@@ -152,8 +152,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('TaskFlow'), findsOneWidget);
-      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Sign in to my account'), findsOneWidget);
+      expect(find.text('Sign Up Here'), findsOneWidget);
     },
   );
 

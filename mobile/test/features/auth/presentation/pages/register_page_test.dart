@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_state.dart';
 import 'package:mobile/features/auth/presentation/pages/register_page.dart';
+import 'package:mobile/features/auth/presentation/widgets/widgets.dart';
 
 class MockAuthCubit extends MockCubit<AuthState> implements AuthCubit {}
 
@@ -26,37 +27,99 @@ void main() {
   }
 
   group('RegisterPage Widget Tests', () {
-    testWidgets('renders register fields and checks password mismatch', (
+    testWidgets('renders all sign up fields, logo, terms and buttons', (
       tester,
     ) async {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
 
       await tester.pumpWidget(buildTestWidget());
 
-      expect(find.text('Join TaskFlow'), findsOneWidget);
-      expect(find.byType(TextFormField), findsNWidgets(4));
+      // Brand logo in top space
+      expect(find.byType(AuthLogo), findsOneWidget);
+
+      // Form inputs
+      expect(find.byType(TextFormField), findsNWidgets(5));
+      expect(find.text('Enter Your Email'), findsOneWidget);
+      expect(find.text('INA'), findsOneWidget);
+      expect(find.text('Enter Company ID'), findsOneWidget);
+      expect(find.text('My Password'), findsOneWidget);
+      expect(find.text('Confirm My Password'), findsOneWidget);
+
+      // Terms agreement
+      expect(find.byType(TermsAgreementCheckbox), findsOneWidget);
+      expect(find.textContaining('terms & conditions'), findsOneWidget);
+      expect(find.textContaining('privacy policy'), findsOneWidget);
+
+      // Submit button and footer
+      expect(find.text('Sign Up'), findsOneWidget);
+      expect(find.text('Already have an account?'), findsOneWidget);
+      expect(find.text('Sign in here'), findsOneWidget);
+    });
+
+    testWidgets('shows validation errors when passwords do not match', (
+      tester,
+    ) async {
+      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+
+      await tester.pumpWidget(buildTestWidget());
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full Name'),
-        'Abdullah',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email Address'),
+        find.byKey(const Key('register_email_input')),
         'user@example.com',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Password'),
+        find.byKey(const Key('register_password_input')),
         'password123',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Confirm Password'),
+        find.byKey(const Key('register_password_confirmation_input')),
         'differentpassword',
       );
 
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
+      // Accept terms
+      await tester.ensureVisible(
+        find.byKey(const Key('register_terms_checkbox')),
+      );
+      await tester.tap(find.byKey(const Key('register_terms_checkbox')));
+      await tester.pump();
+
+      await tester.ensureVisible(
+        find.byKey(const Key('register_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_submit_button')));
       await tester.pump();
 
       expect(find.text('Passwords do not match'), findsOneWidget);
+    });
+
+    testWidgets('shows snackbar if terms are not accepted', (tester) async {
+      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+
+      await tester.pumpWidget(buildTestWidget());
+
+      await tester.enterText(
+        find.byKey(const Key('register_email_input')),
+        'user@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('register_password_input')),
+        'password123',
+      );
+      await tester.enterText(
+        find.byKey(const Key('register_password_confirmation_input')),
+        'password123',
+      );
+
+      await tester.ensureVisible(
+        find.byKey(const Key('register_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_submit_button')));
+      await tester.pump();
+
+      expect(
+        find.text('Please agree with the terms & conditions and privacy policy'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('triggers register on AuthCubit when form is valid', (
@@ -65,7 +128,7 @@ void main() {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
       when(
         () => mockAuthCubit.register(
-          name: 'Abdullah',
+          name: any(named: 'name'),
           email: 'user@example.com',
           password: 'password123',
           passwordConfirmation: 'password123',
@@ -75,28 +138,34 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Full Name'),
-        'Abdullah',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email Address'),
+        find.byKey(const Key('register_email_input')),
         'user@example.com',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Password'),
+        find.byKey(const Key('register_password_input')),
         'password123',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Confirm Password'),
+        find.byKey(const Key('register_password_confirmation_input')),
         'password123',
       );
 
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
+      // Agree to terms
+      await tester.ensureVisible(
+        find.byKey(const Key('register_terms_checkbox')),
+      );
+      await tester.tap(find.byKey(const Key('register_terms_checkbox')));
+      await tester.pump();
+
+      await tester.ensureVisible(
+        find.byKey(const Key('register_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('register_submit_button')));
       await tester.pump();
 
       verify(
         () => mockAuthCubit.register(
-          name: 'Abdullah',
+          name: 'user',
           email: 'user@example.com',
           password: 'password123',
           passwordConfirmation: 'password123',

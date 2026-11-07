@@ -26,16 +26,23 @@ void main() {
   }
 
   group('LoginPage Widget Tests', () {
-    testWidgets('renders all login fields and buttons', (tester) async {
+    testWidgets('renders all login fields, titles and buttons', (
+      tester,
+    ) async {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
 
       await tester.pumpWidget(buildTestWidget());
 
-      expect(find.text('TaskFlow'), findsOneWidget);
+      expect(find.text('Sign In'), findsNWidgets(2)); // Header + Button
+      expect(find.text('Sign in to my account'), findsOneWidget);
       expect(find.byType(TextFormField), findsNWidgets(2));
-      expect(find.text('Sign In'), findsOneWidget);
-      expect(find.text('Sign Up'), findsOneWidget);
-      expect(find.text('Forgot password?'), findsOneWidget);
+      expect(find.text('My Email'), findsOneWidget);
+      expect(find.text('My Password'), findsOneWidget);
+      expect(find.text('Remember Me'), findsOneWidget);
+      expect(find.text('Forgot Password'), findsOneWidget);
+      expect(find.text('Sign in With Employee ID'), findsOneWidget);
+      expect(find.text('Sign in With Phone'), findsOneWidget);
+      expect(find.text('Sign Up Here'), findsOneWidget);
     });
 
     testWidgets('shows validation errors when submitting empty form', (
@@ -44,7 +51,7 @@ void main() {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
 
       await tester.pumpWidget(buildTestWidget());
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byKey(const Key('login_submit_button')));
       await tester.pump();
 
       expect(find.text('Email is required'), findsOneWidget);
@@ -65,15 +72,15 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Email'),
+        find.byKey(const Key('login_email_input')),
         'user@example.com',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Password'),
+        find.byKey(const Key('login_password_input')),
         'password123',
       );
 
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byKey(const Key('login_submit_button')));
       await tester.pump();
 
       verify(
@@ -82,6 +89,21 @@ void main() {
           password: 'password123',
         ),
       ).called(1);
+    });
+
+    testWidgets('toggles remember me checkbox state', (tester) async {
+      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+
+      await tester.pumpWidget(buildTestWidget());
+
+      // Initial state is checked
+      expect(find.byIcon(Icons.check), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('login_remember_me')));
+      await tester.pump();
+
+      // Now unchecked
+      expect(find.byIcon(Icons.check), findsNothing);
     });
   });
 }
