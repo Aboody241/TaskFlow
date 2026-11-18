@@ -52,9 +52,9 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 ## Phase 4 — Search, dashboard, profile, and settings
 
 - [ ] Add combined task search, filtering, sorting, pagination, and overdue handling.
-- [ ] Build the dashboard using the backend dashboard response and bounded upcoming tasks.
-- [ ] Add profile display/edit and password-change flows supported by the contract.
-- [ ] Add light/dark theme switching and persist only non-sensitive preferences.
+- [x] Build the dashboard using the backend dashboard response and bounded upcoming tasks.
+- [x] Add profile display/edit and password-change flows supported by the contract.
+- [x] Add light/dark theme switching and persist only non-sensitive preferences.
 
 **Exit criteria:** All in-scope PRD screens and user flows are reachable, usable, and consistent with backend data.
 
