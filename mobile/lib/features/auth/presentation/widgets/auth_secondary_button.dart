@@ -28,10 +28,7 @@ class AuthSecondaryButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: const Color(0xFF7A5AF8),
-            width: 1.2,
-          ),
+          border: Border.all(color: const Color(0xFF7A5AF8), width: 1.2),
         ),
         alignment: Alignment.center,
         child: FittedBox(
@@ -39,11 +36,7 @@ class AuthSecondaryButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(
-                svgAsset,
-                width: 22,
-                height: 22,
-              ),
+              SvgPicture.asset(svgAsset, width: 22, height: 22),
               const SizedBox(width: 10),
               Text(
                 label,
@@ -60,4 +53,3 @@ class AuthSecondaryButton extends StatelessWidget {
     );
   }
 }
-

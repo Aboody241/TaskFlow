@@ -7,6 +7,10 @@ import 'package:mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_state.dart';
+import 'package:mobile/features/dashboard/domain/entities/dashboard_entity.dart';
+import 'package:mobile/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:mobile/features/projects/domain/repositories/project_repository.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
@@ -28,6 +32,11 @@ class MockTasksCubit extends MockCubit<TasksState> implements TasksCubit {}
 
 class MockTaskRepository extends Mock implements TaskRepository {}
 
+class MockDashboardCubit extends MockCubit<DashboardState>
+    implements DashboardCubit {}
+
+class MockDashboardRepository extends Mock implements DashboardRepository {}
+
 void main() {
   late MockAuthCubit mockAuthCubit;
   late MockAuthRepository mockAuthRepository;
@@ -35,6 +44,8 @@ void main() {
   late MockProjectRepository mockProjectRepository;
   late MockTasksCubit mockTasksCubit;
   late MockTaskRepository mockTaskRepository;
+  late MockDashboardCubit mockDashboardCubit;
+  late MockDashboardRepository mockDashboardRepository;
 
   setUp(() {
     mockAuthCubit = MockAuthCubit();
@@ -43,6 +54,8 @@ void main() {
     mockProjectRepository = MockProjectRepository();
     mockTasksCubit = MockTasksCubit();
     mockTaskRepository = MockTaskRepository();
+    mockDashboardCubit = MockDashboardCubit();
+    mockDashboardRepository = MockDashboardRepository();
 
     when(() => mockProjectsCubit.state).thenReturn(const ProjectsEmpty());
     when(
@@ -60,6 +73,24 @@ void main() {
         search: any(named: 'search'),
       ),
     ).thenAnswer((_) async {});
+
+    const dummyDashboard = DashboardEntity(
+      totalTasks: 5,
+      completedTasks: 3,
+      inProgressTasks: 2,
+      todoTasks: 0,
+      overdueTasks: 0,
+      completionPercentage: 60.0,
+      upcomingTasks: [],
+    );
+
+    when(() => mockDashboardCubit.state).thenReturn(
+      const DashboardLoaded(dashboard: dummyDashboard, inProgressTasks: []),
+    );
+    when(
+      () => mockDashboardCubit.stream,
+    ).thenAnswer((_) => const Stream.empty());
+    when(() => mockDashboardCubit.loadDashboard()).thenAnswer((_) async {});
   });
 
   const testUser = UserEntity(
@@ -88,6 +119,8 @@ void main() {
         projectRepository: mockProjectRepository,
         tasksCubit: mockTasksCubit,
         taskRepository: mockTaskRepository,
+        dashboardCubit: mockDashboardCubit,
+        dashboardRepository: mockDashboardRepository,
       ),
     );
     await tester.pumpAndSettle();
@@ -96,36 +129,6 @@ void main() {
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
   });
-
-  testWidgets(
-    'Unauthenticated user is redirected to Login page when navigating to protected route',
-    (WidgetTester tester) async {
-      when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
-      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
-
-      final router = createAppRouter(
-        authCubit: mockAuthCubit,
-        authRepository: mockAuthRepository,
-      );
-
-      await tester.pumpWidget(
-        TaskFlowApp(
-          router: router,
-          authCubit: mockAuthCubit,
-          authRepository: mockAuthRepository,
-          projectsCubit: mockProjectsCubit,
-          projectRepository: mockProjectRepository,
-          tasksCubit: mockTasksCubit,
-          taskRepository: mockTaskRepository,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Welcome to Workmate!'), findsOneWidget);
-      expect(find.text('Next'), findsOneWidget);
-      expect(find.text('Skip'), findsOneWidget);
-    },
-  );
 
   testWidgets(
     'Unauthenticated user is redirected to Login page when navigating to protected route',
@@ -148,6 +151,8 @@ void main() {
           projectRepository: mockProjectRepository,
           tasksCubit: mockTasksCubit,
           taskRepository: mockTaskRepository,
+          dashboardCubit: mockDashboardCubit,
+          dashboardRepository: mockDashboardRepository,
         ),
       );
       await tester.pumpAndSettle();
@@ -178,13 +183,15 @@ void main() {
         projectRepository: mockProjectRepository,
         tasksCubit: mockTasksCubit,
         taskRepository: mockTaskRepository,
+        dashboardCubit: mockDashboardCubit,
+        dashboardRepository: mockDashboardRepository,
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Dashboard'), findsWidgets);
-    expect(find.text('Productivity Overview'), findsOneWidget);
+    expect(find.byType(BottomAppBar), findsOneWidget);
+    expect(find.text('Hello!'), findsOneWidget);
+    expect(find.text("Your today's task\nalmost done!"), findsOneWidget);
 
     // Navigate to Projects tab
     await tester.tap(find.text('Projects'));
@@ -201,6 +208,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Abdullah'), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
-    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Logout'), findsOneWidget);
   });
 }

@@ -17,9 +17,7 @@ void main() {
 
   Widget buildTestWidget() {
     return MaterialApp(
-      home: ForgotPasswordPage(
-        authRepository: mockAuthRepository,
-      ),
+      home: ForgotPasswordPage(authRepository: mockAuthRepository),
     );
   }
 
@@ -73,9 +71,7 @@ void main() {
       'submits valid email to authRepository and displays success message',
       (tester) async {
         when(
-          () => mockAuthRepository.forgotPassword(
-            email: 'user@example.com',
-          ),
+          () => mockAuthRepository.forgotPassword(email: 'user@example.com'),
         ).thenAnswer((_) async {});
 
         await tester.pumpWidget(buildTestWidget());
@@ -91,9 +87,7 @@ void main() {
         await tester.pump();
 
         verify(
-          () => mockAuthRepository.forgotPassword(
-            email: 'user@example.com',
-          ),
+          () => mockAuthRepository.forgotPassword(email: 'user@example.com'),
         ).called(1);
 
         expect(find.byType(SnackBar), findsOneWidget);
@@ -108,9 +102,7 @@ void main() {
       tester,
     ) async {
       when(
-        () => mockAuthRepository.forgotPassword(
-          email: 'unknown@example.com',
-        ),
+        () => mockAuthRepository.forgotPassword(email: 'unknown@example.com'),
       ).thenThrow(const NotFoundException('User not found'));
 
       await tester.pumpWidget(buildTestWidget());
@@ -120,13 +112,10 @@ void main() {
         'unknown@example.com',
       );
 
-      await tester.tap(
-        find.byKey(const Key('forgot_password_submit_button')),
-      );
+      await tester.tap(find.byKey(const Key('forgot_password_submit_button')));
       await tester.pump();
 
       expect(find.text('User not found'), findsWidgets);
     });
   });
 }
-

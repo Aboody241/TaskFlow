@@ -48,9 +48,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'A verification code has been sent to your email.',
-            ),
+            content: Text('A verification code has been sent to your email.'),
             backgroundColor: Color(0xFF7A5AF8),
           ),
         );
@@ -144,8 +142,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                     top: Radius.circular(32),
                                   ),
                                 ),
-                                padding:
-                                    const EdgeInsets.fromLTRB(24, 70, 24, 32),
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  70,
+                                  24,
+                                  32,
+                                ),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
@@ -180,12 +182,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       if (_message != null)
                                         Container(
                                           padding: const EdgeInsets.all(12),
-                                          margin:
-                                              const EdgeInsets.only(bottom: 16),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 16,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFF4F3FF),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                             border: Border.all(
                                               color: const Color(0xFFD9D6FE),
                                             ),
@@ -203,12 +207,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       if (_errorMessage != null)
                                         Container(
                                           padding: const EdgeInsets.all(12),
-                                          margin:
-                                              const EdgeInsets.only(bottom: 16),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 16,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFFEF3F2),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                             border: Border.all(
                                               color: const Color(0xFFFECDCA),
                                             ),
@@ -274,10 +280,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               // Floating Lock Shield Badge
                               const Positioned(
                                 top: 0,
-                                child: AuthLockBadge(
-                                  size: 100,
-                                  iconSize: 44,
-                                ),
+                                child: AuthLockBadge(size: 100, iconSize: 44),
                               ),
                             ],
                           ),

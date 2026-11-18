@@ -12,6 +12,10 @@ import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.da
 import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:mobile/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
+import 'package:mobile/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:mobile/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:mobile/features/projects/data/datasources/project_remote_data_source.dart';
 import 'package:mobile/features/projects/data/repositories/project_repository_impl.dart';
 import 'package:mobile/features/projects/domain/repositories/project_repository.dart';
@@ -52,6 +56,18 @@ void main() async {
   );
   final tasksCubit = TasksCubit(repository: taskRepository);
 
+  // Dashboard setup
+  final dashboardRemoteDataSource = DashboardRemoteDataSourceImpl(
+    client: apiClient,
+  );
+  final dashboardRepository = DashboardRepositoryImpl(
+    remoteDataSource: dashboardRemoteDataSource,
+  );
+  final dashboardCubit = DashboardCubit(
+    dashboardRepository: dashboardRepository,
+    taskRepository: taskRepository,
+  );
+
   // Restore session if token exists
   unawaited(authCubit.checkAuthStatus());
 
@@ -69,6 +85,8 @@ void main() async {
       projectRepository: projectRepository,
       tasksCubit: tasksCubit,
       taskRepository: taskRepository,
+      dashboardCubit: dashboardCubit,
+      dashboardRepository: dashboardRepository,
     ),
   );
 }
@@ -82,6 +100,8 @@ class TaskFlowApp extends StatelessWidget {
     required this.projectRepository,
     required this.tasksCubit,
     required this.taskRepository,
+    required this.dashboardCubit,
+    required this.dashboardRepository,
     super.key,
   });
 
@@ -92,6 +112,8 @@ class TaskFlowApp extends StatelessWidget {
   final ProjectRepository projectRepository;
   final TasksCubit tasksCubit;
   final TaskRepository taskRepository;
+  final DashboardCubit dashboardCubit;
+  final DashboardRepository dashboardRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +122,9 @@ class TaskFlowApp extends StatelessWidget {
         RepositoryProvider<AuthRepository>.value(value: authRepository),
         RepositoryProvider<ProjectRepository>.value(value: projectRepository),
         RepositoryProvider<TaskRepository>.value(value: taskRepository),
+        RepositoryProvider<DashboardRepository>.value(
+          value: dashboardRepository,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -107,6 +132,7 @@ class TaskFlowApp extends StatelessWidget {
           BlocProvider<AuthCubit>.value(value: authCubit),
           BlocProvider<ProjectsCubit>.value(value: projectsCubit),
           BlocProvider<TasksCubit>.value(value: tasksCubit),
+          BlocProvider<DashboardCubit>.value(value: dashboardCubit),
         ],
         child: BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeMode) {

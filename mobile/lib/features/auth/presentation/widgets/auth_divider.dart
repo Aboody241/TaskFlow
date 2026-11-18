@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Centered text divider with hairline lines for separating auth sections.
 class AuthDivider extends StatelessWidget {
-  const AuthDivider({
-    this.text = 'OR',
-    super.key,
-  });
+  const AuthDivider({this.text = 'OR', super.key});
 
   final String text;
 
@@ -13,12 +10,7 @@ class AuthDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFE4E7EC),
-            thickness: 1,
-          ),
-        ),
+        const Expanded(child: Divider(color: Color(0xFFE4E7EC), thickness: 1)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
@@ -31,14 +23,8 @@ class AuthDivider extends StatelessWidget {
             ),
           ),
         ),
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFE4E7EC),
-            thickness: 1,
-          ),
-        ),
+        const Expanded(child: Divider(color: Color(0xFFE4E7EC), thickness: 1)),
       ],
     );
   }
 }
-

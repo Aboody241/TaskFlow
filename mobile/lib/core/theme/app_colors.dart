@@ -29,4 +29,11 @@ class AppColors {
   static const Color priorityLow = Color(0xFF0284C7); // Sky
   static const Color priorityMedium = Color(0xFFD97706); // Amber
   static const Color priorityHigh = Color(0xFFDC2626); // Crimson
+
+  // Dashboard & Profile card tints
+  static const Color cardBlue = Color(0xFFEBF5FF);
+  static const Color cardPeach = Color(0xFFFFF2EB);
+  static const Color cardPurple = Color(0xFFF4F0FF);
+  static const Color cardNeutral = Color(0xFFF6F7FB);
+  static const Color badgePurple = Color(0xFFECE7FE);
 }

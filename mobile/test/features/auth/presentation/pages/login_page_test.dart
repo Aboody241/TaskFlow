@@ -26,9 +26,7 @@ void main() {
   }
 
   group('LoginPage Widget Tests', () {
-    testWidgets('renders all login fields, titles and buttons', (
-      tester,
-    ) async {
+    testWidgets('renders all login fields, titles and buttons', (tester) async {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
 
       await tester.pumpWidget(buildTestWidget());
