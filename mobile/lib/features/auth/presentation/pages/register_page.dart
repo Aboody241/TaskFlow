@@ -133,7 +133,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         inputKey: const Key('register_phone_input'),
                         controller: _phoneController,
                         label: 'Phone Number',
-                        hintText: '+62 0000 0000 0000',
+                        hintText: '+20 0000 0000 0000',
                         keyboardType: TextInputType.phone,
                         textInputAction: TextInputAction.next,
                         prefixIconConstraints: const BoxConstraints(
@@ -146,7 +146,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'INA',
+                                'EGY',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,

@@ -1,6 +1,7 @@
 export 'auth_divider.dart';
 export 'auth_footer.dart';
 export 'auth_header.dart';
+export 'auth_lock_badge.dart';
 export 'auth_logo.dart';
 export 'auth_primary_button.dart';
 export 'auth_scaffold.dart';

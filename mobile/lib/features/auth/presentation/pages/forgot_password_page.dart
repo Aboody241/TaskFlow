@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/errors/exceptions.dart';
+import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/widgets/widgets.dart';
 
@@ -38,18 +41,44 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       await widget.authRepository.forgotPassword(
         email: _emailController.text.trim(),
       );
-      setState(() {
-        _message =
-            'Password reset instructions have been sent if the email exists.';
-      });
+      if (mounted) {
+        setState(() {
+          _message =
+              'A verification code will be sent to your email to reset your password.';
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'A verification code has been sent to your email.',
+            ),
+            backgroundColor: Color(0xFF7A5AF8),
+          ),
+        );
+      }
     } on AppException catch (e) {
-      setState(() {
-        _errorMessage = e.message;
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.message;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.message),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     } catch (e) {
-      setState(() {
-        _errorMessage = 'An unexpected error occurred: ${e.toString()}';
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'An unexpected error occurred: ${e.toString()}';
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An unexpected error occurred: ${e.toString()}'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -61,84 +90,204 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Reset Password')),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(
-                    Icons.lock_reset,
-                    size: 64,
-                    color: Color(0xFF7A5AF8),
-                  ),
-                  const SizedBox(height: 16),
-                  const AuthHeader(
-                    title: 'Forgot Password',
-                    subtitle:
-                        'Enter your registered email address to receive reset instructions.',
-                  ),
-                  const SizedBox(height: 24),
-                  if (_message != null)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.green.shade300),
-                      ),
-                      child: Text(
-                        _message!,
-                        style: TextStyle(color: Colors.green.shade800),
-                      ),
-                    ),
-                  if (_errorMessage != null)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade50,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.red.shade300),
-                      ),
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: Colors.red.shade800),
-                      ),
-                    ),
-                  AuthTextField(
-                    controller: _emailController,
-                    labelText: 'Email Address',
-                    keyboardType: TextInputType.emailAddress,
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Email is required';
-                      }
-                      if (!val.contains('@')) {
-                        return 'Enter a valid email address';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  AuthPrimaryButton(
-                    label: 'Send Reset Instructions',
-                    isLoading: _isLoading,
-                    onPressed: _submit,
-                  ),
-                ],
-              ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF21213D),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Colors.white,
+              size: 20,
             ),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                context.go(AppRoutes.login);
+              }
+            },
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final screenHeight = constraints.maxHeight;
+              final topSpacing = (screenHeight * 0.12).clamp(60.0, 140.0);
+
+              return SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: screenHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(height: topSpacing),
+                        Expanded(
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.topCenter,
+                            children: [
+                              // White card sheet extending to the bottom
+                              Container(
+                                margin: const EdgeInsets.only(top: 50),
+                                width: double.infinity,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(32),
+                                  ),
+                                ),
+                                padding:
+                                    const EdgeInsets.fromLTRB(24, 70, 24, 32),
+                                child: Form(
+                                  key: _formKey,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      // Centered Title
+                                      const Text(
+                                        'Forgot Password',
+                                        style: TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF101828),
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 12),
+
+                                      // Subtitle
+                                      const Text(
+                                        'A verification code will be sent to your email to reset your password.',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                          color: Color(0xFF344054),
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 24),
+
+                                      // Success notification banner
+                                      if (_message != null)
+                                        Container(
+                                          padding: const EdgeInsets.all(12),
+                                          margin:
+                                              const EdgeInsets.only(bottom: 16),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF4F3FF),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: const Color(0xFFD9D6FE),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            _message!,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: Color(0xFF5925DC),
+                                            ),
+                                          ),
+                                        ),
+
+                                      // Error notification banner
+                                      if (_errorMessage != null)
+                                        Container(
+                                          padding: const EdgeInsets.all(12),
+                                          margin:
+                                              const EdgeInsets.only(bottom: 16),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFEF3F2),
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: const Color(0xFFFECDCA),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            _errorMessage!,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: Color(0xFFB42318),
+                                            ),
+                                          ),
+                                        ),
+
+                                      // Email Input Field
+                                      AuthTextField(
+                                        inputKey: const Key(
+                                          'forgot_password_email_input',
+                                        ),
+                                        controller: _emailController,
+                                        label: 'Email',
+                                        hintText: 'My email',
+                                        prefixSvgAsset:
+                                            'assets/auth/email_icon.svg',
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        textInputAction: TextInputAction.done,
+                                        onFieldSubmitted: (_) => _submit(),
+                                        validator: (val) {
+                                          if (val == null ||
+                                              val.trim().isEmpty) {
+                                            return 'Email is required';
+                                          }
+                                          if (!val.contains('@')) {
+                                            return 'Please enter a valid email address';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(height: 28),
+
+                                      // Primary Submit Button
+                                      AuthPrimaryButton(
+                                        buttonKey: const Key(
+                                          'forgot_password_submit_button',
+                                        ),
+                                        label: 'Send Verification Code',
+                                        isLoading: _isLoading,
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFFBAA3F8),
+                                            Color(0xFFA084F5),
+                                          ],
+                                        ),
+                                        onPressed: _submit,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              // Floating Lock Shield Badge
+                              const Positioned(
+                                top: 0,
+                                child: AuthLockBadge(
+                                  size: 100,
+                                  iconSize: 44,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),

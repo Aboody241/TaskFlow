@@ -7,6 +7,7 @@ class AuthPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.buttonKey,
+    this.gradient,
     super.key,
   });
 
@@ -14,6 +15,7 @@ class AuthPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
   final Key? buttonKey;
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +34,15 @@ class AuthPrimaryButton extends StatelessWidget {
         ),
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF8A63F8),
-                Color(0xFF673BE1),
-              ],
-            ),
+            gradient: gradient ??
+                const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFF8A63F8),
+                    Color(0xFF673BE1),
+                  ],
+                ),
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(

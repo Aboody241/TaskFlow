@@ -40,7 +40,7 @@ void main() {
       // Form inputs
       expect(find.byType(TextFormField), findsNWidgets(5));
       expect(find.text('Enter Your Email'), findsOneWidget);
-      expect(find.text('INA'), findsOneWidget);
+      expect(find.text('EGY'), findsOneWidget);
       expect(find.text('Enter Company ID'), findsOneWidget);
       expect(find.text('My Password'), findsOneWidget);
       expect(find.text('Confirm My Password'), findsOneWidget);
