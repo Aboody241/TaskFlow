@@ -20,7 +20,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
 
-      expect(find.text('Welcome to Workmate!'), findsOneWidget);
+      expect(find.text('Welcome to TaskFlow!'), findsOneWidget);
       expect(
         find.text(
           'Make Smart Decisions! Set clear timelines for projects and celebrate your achievements!',
@@ -65,7 +65,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Navigate Your Work Journey\nEfficient & Easy'),
+        find.text('Manage Your Tasks\nEfficiently & Easily'),
         findsOneWidget,
       );
       expect(find.text('Sign In'), findsOneWidget);
@@ -83,13 +83,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Navigate Your Work Journey\nEfficient & Easy'),
+        find.text('Manage Your Tasks\nEfficiently & Easily'),
         findsOneWidget,
       );
       expect(
-        find.text(
-          'Increase your work management & career development radically',
-        ),
+        find.text('Stay organized and make progress on what matters.'),
         findsOneWidget,
       );
       expect(find.text('Sign In'), findsOneWidget);
@@ -101,7 +99,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pump();
 
-      expect(find.text('Welcome to Workmate!'), findsOneWidget);
+      expect(find.text('Welcome to TaskFlow!'), findsOneWidget);
 
       // Drag left to advance
       await tester.drag(find.byType(PageView), const Offset(-400, 0));
@@ -166,7 +164,7 @@ void main() {
           await tester.pumpWidget(buildTestWidget());
           await tester.pumpAndSettle();
 
-          expect(find.text('Welcome to Workmate!'), findsOneWidget);
+          expect(find.text('Welcome to TaskFlow!'), findsOneWidget);
           expect(tester.takeException(), isNull);
         }
       },

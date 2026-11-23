@@ -58,12 +58,10 @@ class _TasksPageState extends State<TasksPage> {
         ? projectsState.projects
         : null;
 
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (context) => TaskFormDialog(
-        initialProjectId: _selectedProjectId,
-        projects: projects ?? [],
-      ),
+    final result = await TaskFormDialog.show(
+      context,
+      initialProjectId: _selectedProjectId,
+      projects: projects ?? [],
     );
 
     if (result != null && mounted) {
@@ -91,10 +89,10 @@ class _TasksPageState extends State<TasksPage> {
         ? projectsState.projects
         : null;
 
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (context) =>
-          TaskFormDialog(task: task, projects: projects ?? []),
+    final result = await TaskFormDialog.show(
+      context,
+      task: task,
+      projects: projects ?? [],
     );
 
     if (result != null && mounted) {

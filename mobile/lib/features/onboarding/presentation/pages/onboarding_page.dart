@@ -17,7 +17,7 @@ class OnboardingPage extends StatefulWidget {
   static const List<OnboardingItem> items = [
     OnboardingItem(
       svgPath: 'assets/onboarding/components/onboarding1.svg',
-      title: 'Welcome to Workmate!',
+      title: 'Welcome to TaskFlow!',
       subtitle:
           'Make Smart Decisions! Set clear timelines for projects and celebrate your achievements!',
       primaryButtonText: 'Next',
@@ -44,8 +44,8 @@ class OnboardingPage extends StatefulWidget {
     ),
     OnboardingItem(
       svgPath: 'assets/onboarding/components/onboarding4.svg',
-      title: 'Navigate Your Work Journey\nEfficient & Easy',
-      subtitle: 'Increase your work management & career development radically',
+      title: 'Manage Your Tasks\nEfficiently & Easily',
+      subtitle: 'Stay organized and make progress on what matters.',
       primaryButtonText: 'Sign In',
       secondaryButtonText: 'Sign Up',
       showIndicator: false,

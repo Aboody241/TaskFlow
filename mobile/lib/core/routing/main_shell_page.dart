@@ -133,10 +133,7 @@ class MainShellPage extends StatelessWidget {
         ? projectsState.projects
         : null;
 
-    final result = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (dialogCtx) => TaskFormDialog(projects: projects ?? []),
-    );
+    final result = await TaskFormDialog.show(context, projects: projects ?? []);
 
     if (result != null && context.mounted) {
       final success = await tasksCubit.createTask(
@@ -164,10 +161,7 @@ class MainShellPage extends StatelessWidget {
     final projectsCubit = context.read<ProjectsCubit>();
     final dashboardCubit = context.read<DashboardCubit>();
 
-    final result = await showDialog<Map<String, String?>>(
-      context: context,
-      builder: (context) => const ProjectFormDialog(),
-    );
+    final result = await ProjectFormDialog.show(context);
 
     if (result != null && context.mounted) {
       final success = await projectsCubit.createProject(

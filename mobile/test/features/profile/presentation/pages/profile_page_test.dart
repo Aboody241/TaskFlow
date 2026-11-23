@@ -42,43 +42,57 @@ void main() {
   }
 
   group('ProfilePage', () {
-    testWidgets(
-      'renders profile header, contact, account and settings sections',
-      (tester) async {
-        when(
-          () => mockAuthCubit.state,
-        ).thenReturn(const Authenticated(testUser));
-        when(
-          () => mockAuthCubit.stream,
-        ).thenAnswer((_) => const Stream.empty());
+    testWidgets('renders profile header, account and settings sections', (
+      tester,
+    ) async {
+      when(() => mockAuthCubit.state).thenReturn(const Authenticated(testUser));
+      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
 
-        await tester.pumpWidget(buildTestableWidget());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
 
-        // Header
-        expect(find.text('My Profile'), findsOneWidget);
-        expect(find.text('Tonald Drump'), findsOneWidget);
-        expect(find.text('Junior Full Stack Developer'), findsOneWidget);
+      // Header
+      expect(find.text('My Profile'), findsOneWidget);
+      expect(find.text('Tonald Drump'), findsOneWidget);
 
-        // Contact
-        expect(find.text('CONTACT'), findsOneWidget);
-        expect(find.text('tonald@gmail.com'), findsOneWidget);
-        expect(find.text('Taman Anggrek'), findsOneWidget);
+      // Account
+      expect(find.text('ACCOUNT'), findsOneWidget);
+      expect(find.text('Personal Data'), findsOneWidget);
+      expect(find.text('tonald@gmail.com'), findsOneWidget);
 
-        // Account
-        expect(find.text('ACCOUNT'), findsOneWidget);
-        expect(find.text('Personal Data'), findsOneWidget);
-        expect(find.text('Office Assets'), findsOneWidget);
-        expect(find.text('Payroll & Tax'), findsOneWidget);
+      // Settings
+      expect(find.text('SETTINGS'), findsOneWidget);
+      expect(find.text('Change Password'), findsOneWidget);
+      expect(find.text('Dark Mode'), findsOneWidget);
+      expect(find.text('FAQ and Help'), findsOneWidget);
+      expect(find.text('Logout'), findsOneWidget);
+    });
 
-        // Settings
-        expect(find.text('SETTINGS'), findsOneWidget);
-        expect(find.text('Change Password'), findsOneWidget);
-        expect(find.text('Dark Mode'), findsOneWidget);
-        expect(find.text('FAQ and Help'), findsOneWidget);
-        expect(find.text('Logout'), findsOneWidget);
-      },
-    );
+    testWidgets('tapping Personal Data allows editing display name', (
+      tester,
+    ) async {
+      when(() => mockAuthCubit.state).thenReturn(const Authenticated(testUser));
+      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Personal Data'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('View account information and edit display name'),
+        findsOneWidget,
+      );
+      expect(find.text('Display Name'), findsOneWidget);
+
+      // Change name and tap save
+      await tester.enterText(find.byType(TextFormField).first, 'Abdullah New');
+      await tester.tap(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+
+      verify(() => mockAuthCubit.updateDisplayName('Abdullah New')).called(1);
+    });
 
     testWidgets('tapping Logout triggers confirmation and calls logout', (
       tester,
@@ -97,10 +111,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Log Out'), findsWidgets);
-      expect(find.text('Are you sure you want to log out?'), findsOneWidget);
+      expect(
+        find.text('Are you sure you want to log out of TaskFlow?'),
+        findsOneWidget,
+      );
 
       // Tap confirmation
-      await tester.tap(find.widgetWithText(TextButton, 'Log Out'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Log Out'));
       await tester.pumpAndSettle();
 
       verify(() => mockAuthCubit.logout()).called(1);

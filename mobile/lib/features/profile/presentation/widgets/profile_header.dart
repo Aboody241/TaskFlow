@@ -5,7 +5,7 @@ import 'package:mobile/features/auth/domain/entities/user_entity.dart';
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     required this.user,
-    this.role = 'Junior Full Stack Developer',
+    this.role = 'TaskFlow Member',
     super.key,
   });
 
@@ -14,7 +14,9 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = user?.name ?? 'Tonald Drump';
+    final name = user?.name.trim();
+    final displayName = name == null || name.isEmpty ? 'User' : name;
+    final canPop = Navigator.of(context).canPop();
 
     return Column(
       children: [
@@ -22,7 +24,11 @@ class ProfileHeader extends StatelessWidget {
         Container(
           width: double.infinity,
           decoration: const BoxDecoration(
-            color: Color(0xFF5F33E1),
+            gradient: LinearGradient(
+              colors: [Color(0xFF5F33E1), Color(0xFF7A5AF8)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
           ),
           child: SafeArea(
@@ -35,23 +41,26 @@ class ProfileHeader extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      InkWell(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+                      if (canPop)
+                        InkWell(
+                          onTap: () => Navigator.of(context).pop(),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 16,
+                              color: Color(0xFF5F33E1),
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16,
-                            color: Color(0xFF5F33E1),
-                          ),
-                        ),
-                      ),
+                        )
+                      else
+                        const SizedBox(width: 38),
                       const Text(
                         'My Profile',
                         style: TextStyle(
@@ -63,18 +72,18 @@ class ProfileHeader extends StatelessWidget {
                       const SizedBox(width: 38),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   // Rounded Avatar Card
                   Container(
-                    width: 110,
-                    height: 110,
+                    width: 104,
+                    height: 104,
                     decoration: BoxDecoration(
                       color: const Color(0xFFEDE9FE),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: Colors.white, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -82,16 +91,16 @@ class ProfileHeader extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                        displayName[0].toUpperCase(),
                         style: const TextStyle(
-                          fontSize: 48,
+                          fontSize: 44,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF5F33E1),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -103,7 +112,7 @@ class ProfileHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              name,
+              displayName,
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -119,7 +128,7 @@ class ProfileHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        // Role
+        // Role / Tag
         Text(
           role,
           style: const TextStyle(

@@ -40,7 +40,7 @@ class OnboardingIllustration extends StatelessWidget {
   final int? slideIndex;
 
   static const List<HeroSlideConfig> configs = [
-    // Slide 0: Onboard1 - Welcome to Workmate!
+    // Slide 0: Onboard1 - Welcome to TaskFlow!
     HeroSlideConfig(
       containerLeft: 16.0,
       containerTop: -47.0,
