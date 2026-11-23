@@ -117,7 +117,9 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Please agree with the terms & conditions and privacy policy'),
+        find.text(
+          'Please agree with the terms & conditions and privacy policy',
+        ),
         findsOneWidget,
       );
     });

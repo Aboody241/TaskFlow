@@ -3,11 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// Floating rounded badge displaying the security lock shield icon.
 class AuthLockBadge extends StatelessWidget {
-  const AuthLockBadge({
-    this.size = 100.0,
-    this.iconSize = 44.0,
-    super.key,
-  });
+  const AuthLockBadge({this.size = 100.0, this.iconSize = 44.0, super.key});
 
   final double size;
   final double iconSize;
@@ -37,4 +33,3 @@ class AuthLockBadge extends StatelessWidget {
     );
   }
 }
-

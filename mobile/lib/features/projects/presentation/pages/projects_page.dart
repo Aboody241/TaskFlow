@@ -24,10 +24,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
   }
 
   Future<void> _openCreateDialog() async {
-    final result = await showDialog<Map<String, String?>>(
-      context: context,
-      builder: (context) => const ProjectFormDialog(),
-    );
+    final result = await ProjectFormDialog.show(context);
 
     if (result != null && mounted) {
       final success = await context.read<ProjectsCubit>().createProject(
@@ -43,10 +40,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
   }
 
   Future<void> _openEditDialog(ProjectEntity project) async {
-    final result = await showDialog<Map<String, String?>>(
-      context: context,
-      builder: (context) => ProjectFormDialog(project: project),
-    );
+    final result = await ProjectFormDialog.show(context, project: project);
 
     if (result != null && mounted) {
       final success = await context.read<ProjectsCubit>().updateProject(

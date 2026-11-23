@@ -49,11 +49,7 @@ class AuthTextField extends StatelessWidget {
     if (prefixSvgAsset != null) {
       prefix = Padding(
         padding: const EdgeInsets.all(14),
-        child: SvgPicture.asset(
-          prefixSvgAsset!,
-          width: 20,
-          height: 20,
-        ),
+        child: SvgPicture.asset(prefixSvgAsset!, width: 20, height: 20),
       );
     } else if (prefixIcon != null) {
       prefix = prefixIcon;
@@ -64,16 +60,12 @@ class AuthTextField extends StatelessWidget {
       suffix = IconButton(
         icon: obscureText
             ? (obscureSvgAsset != null
-                ? SvgPicture.asset(
-                    obscureSvgAsset!,
-                    width: 20,
-                    height: 20,
-                  )
-                : const Icon(
-                    Icons.visibility_off,
-                    color: Color(0xFF7A5AF8),
-                    size: 20,
-                  ))
+                  ? SvgPicture.asset(obscureSvgAsset!, width: 20, height: 20)
+                  : const Icon(
+                      Icons.visibility_off,
+                      color: Color(0xFF7A5AF8),
+                      size: 20,
+                    ))
             : const Icon(
                 Icons.visibility_outlined,
                 color: Color(0xFF7A5AF8),
@@ -106,17 +98,11 @@ class AuthTextField extends StatelessWidget {
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
-          style: const TextStyle(
-            fontSize: 15,
-            color: Color(0xFF101828),
-          ),
+          style: const TextStyle(fontSize: 15, color: Color(0xFF101828)),
           decoration: InputDecoration(
             hintText: hintText,
             labelText: labelText,
-            hintStyle: const TextStyle(
-              color: Color(0xFF98A2B3),
-              fontSize: 14,
-            ),
+            hintStyle: const TextStyle(color: Color(0xFF98A2B3), fontSize: 14),
             prefixIcon: prefix,
             prefixIconConstraints: prefixIconConstraints,
             suffixIcon: suffix,
@@ -150,17 +136,11 @@ class AuthTextField extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 1.2,
-              ),
+              borderSide: const BorderSide(color: Colors.red, width: 1.2),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Colors.red,
-                width: 1.5,
-              ),
+              borderSide: const BorderSide(color: Colors.red, width: 1.5),
             ),
           ),
           validator: validator,
@@ -169,4 +149,3 @@ class AuthTextField extends StatelessWidget {
     );
   }
 }
-

@@ -1,0 +1,20 @@
+schema_version: 1
+id: project-analysis
+name: Project analysis
+category: global
+purpose: Build an evidence-based understanding of an existing product before design changes are proposed.
+inputs:
+  - target project files
+  - product requirements or documentation when available
+  - user task
+outputs:
+  - project baseline
+  - evidence register
+  - identified strengths, risks, and unknowns
+rules:
+  - Preserve before replace.
+  - Separate evidence classifications.
+  - Do not present feature proposals as approved scope.
+quality_criteria:
+  - Covers product purpose, users, flows, UI, design system, and technical constraints to the extent evidence permits.
+  - Identifies important information gaps.

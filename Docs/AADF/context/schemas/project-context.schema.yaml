@@ -1,0 +1,40 @@
+schema_version: 1
+title: AADF project context
+type: object
+required:
+  - project
+properties:
+  project:
+    type: object
+    required:
+      - name
+      - product_type
+    properties:
+      name:
+        type: string
+      product_type:
+        type: string
+      platforms:
+        type: array
+        items:
+          type: string
+  goals:
+    type: array
+    items:
+      type: string
+  constraints:
+    type: array
+    items:
+      type: string
+  evidence:
+    type: array
+    items:
+      type: object
+      required: [statement, classification]
+      properties:
+        statement:
+          type: string
+        classification:
+          enum: [confirmed, observed, inferred, assumed, unknown]
+        source:
+          type: string

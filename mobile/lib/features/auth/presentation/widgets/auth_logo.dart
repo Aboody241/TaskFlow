@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Renders the official brand logo (with Taskiy text).
 class AuthLogo extends StatelessWidget {
-  const AuthLogo({
-    this.height = 96.0,
-    this.width,
-    super.key,
-  });
+  const AuthLogo({this.height = 96.0, this.width, super.key});
 
   final double height;
   final double? width;
@@ -21,4 +17,3 @@ class AuthLogo extends StatelessWidget {
     );
   }
 }
-

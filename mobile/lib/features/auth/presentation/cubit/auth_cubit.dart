@@ -70,6 +70,14 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Update current user display name.
+  void updateDisplayName(String newName) {
+    if (state is Authenticated) {
+      final current = (state as Authenticated).user;
+      emit(Authenticated(current.copyWith(name: newName)));
+    }
+  }
+
   /// Revoke credentials and log out.
   Future<void> logout() async {
     emit(const AuthLoading());

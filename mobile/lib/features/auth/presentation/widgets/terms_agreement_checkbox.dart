@@ -40,11 +40,7 @@ class TermsAgreementCheckbox extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: value
-                ? const Icon(
-                    Icons.check,
-                    size: 13,
-                    color: Colors.white,
-                  )
+                ? const Icon(Icons.check, size: 13, color: Colors.white)
                 : null,
           ),
         ),
@@ -98,4 +94,3 @@ class TermsAgreementCheckbox extends StatelessWidget {
     );
   }
 }
-

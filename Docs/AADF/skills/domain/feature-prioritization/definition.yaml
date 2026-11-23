@@ -1,0 +1,25 @@
+schema_version: 1
+id: feature-prioritization
+name: Feature Prioritization
+category: domain
+domain: product
+purpose: Assess a feature recommendation's relative value, risk, effort, and fit so the user can make an informed scope decision.
+inputs:
+  - feature brief
+  - project goals and constraints
+  - available evidence
+outputs:
+  - prioritization rationale
+  - confidence and risk assessment
+  - scope-decision recommendation
+evaluation_dimensions:
+  - user impact
+  - product or strategic fit
+  - evidence confidence
+  - delivery complexity
+  - dependencies and policy risk
+  - cost of delay or opportunity cost when evidenced
+quality_criteria:
+  - The rationale distinguishes known facts from assumptions.
+  - Uncertainty affects confidence rather than being hidden in a score.
+  - The result recommends a decision; it does not grant approval.

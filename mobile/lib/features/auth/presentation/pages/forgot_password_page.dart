@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/errors/exceptions.dart';
 import 'package:mobile/core/routing/app_router.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/widgets/widgets.dart';
 
@@ -30,6 +31,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
 
     setState(() {
       _isLoading = true;
@@ -48,10 +50,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'A verification code has been sent to your email.',
-            ),
-            backgroundColor: Color(0xFF7A5AF8),
+            content: Text('A verification code has been sent to your email.'),
+            backgroundColor: AppColors.primary,
           ),
         );
       }
@@ -93,13 +93,13 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFF21213D),
+        backgroundColor: const Color(0xFF7A5AF8),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(
-              Icons.arrow_back_ios_new,
+              Icons.arrow_back_ios_new_rounded,
               color: Colors.white,
               size: 20,
             ),
@@ -118,7 +118,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final screenHeight = constraints.maxHeight;
-              final topSpacing = (screenHeight * 0.12).clamp(60.0, 140.0);
+              final topSpacing = (screenHeight * 0.12).clamp(60.0, 110.0);
 
               return SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
@@ -144,8 +144,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                     top: Radius.circular(32),
                                   ),
                                 ),
-                                padding:
-                                    const EdgeInsets.fromLTRB(24, 70, 24, 32),
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  64,
+                                  24,
+                                  32,
+                                ),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
@@ -162,63 +166,100 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: 10),
 
-                                      // Subtitle
+                                      // Centered Subtitle
                                       const Text(
                                         'A verification code will be sent to your email to reset your password.',
                                         style: TextStyle(
                                           fontSize: 14,
-                                          height: 1.4,
-                                          color: Color(0xFF344054),
+                                          height: 1.5,
+                                          color: Color(0xFF475467),
                                           fontWeight: FontWeight.w400,
                                         ),
+                                        textAlign: TextAlign.center,
                                       ),
                                       const SizedBox(height: 24),
 
                                       // Success notification banner
                                       if (_message != null)
                                         Container(
-                                          padding: const EdgeInsets.all(12),
-                                          margin:
-                                              const EdgeInsets.only(bottom: 16),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 12,
+                                          ),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 18,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFF4F3FF),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             border: Border.all(
                                               color: const Color(0xFFD9D6FE),
                                             ),
                                           ),
-                                          child: Text(
-                                            _message!,
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              color: Color(0xFF5925DC),
-                                            ),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.check_circle_rounded,
+                                                color: Color(0xFF5925DC),
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  _message!,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    color: Color(0xFF5925DC),
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
 
                                       // Error notification banner
                                       if (_errorMessage != null)
                                         Container(
-                                          padding: const EdgeInsets.all(12),
-                                          margin:
-                                              const EdgeInsets.only(bottom: 16),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 12,
+                                          ),
+                                          margin: const EdgeInsets.only(
+                                            bottom: 18,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFFEF3F2),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             border: Border.all(
                                               color: const Color(0xFFFECDCA),
                                             ),
                                           ),
-                                          child: Text(
-                                            _errorMessage!,
-                                            style: const TextStyle(
-                                              fontSize: 13,
-                                              color: Color(0xFFB42318),
-                                            ),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.error_outline_rounded,
+                                                color: Color(0xFFB42318),
+                                                size: 20,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Text(
+                                                  _errorMessage!,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    color: Color(0xFFB42318),
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
 
@@ -249,22 +290,29 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                       ),
                                       const SizedBox(height: 28),
 
-                                      // Primary Submit Button
+                                      // Primary Submit Button with brand gradient
                                       AuthPrimaryButton(
                                         buttonKey: const Key(
                                           'forgot_password_submit_button',
                                         ),
                                         label: 'Send Verification Code',
                                         isLoading: _isLoading,
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Color(0xFFBAA3F8),
-                                            Color(0xFFA084F5),
-                                          ],
-                                        ),
                                         onPressed: _submit,
+                                      ),
+
+                                      const SizedBox(height: 24),
+
+                                      // Footer back to Login
+                                      AuthFooter(
+                                        promptText: 'Remember your password?',
+                                        actionText: 'Sign In',
+                                        onActionTap: () {
+                                          if (Navigator.of(context).canPop()) {
+                                            Navigator.of(context).pop();
+                                          } else {
+                                            context.go(AppRoutes.login);
+                                          }
+                                        },
                                       ),
                                     ],
                                   ),
@@ -274,10 +322,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                               // Floating Lock Shield Badge
                               const Positioned(
                                 top: 0,
-                                child: AuthLockBadge(
-                                  size: 100,
-                                  iconSize: 44,
-                                ),
+                                child: AuthLockBadge(size: 100, iconSize: 44),
                               ),
                             ],
                           ),

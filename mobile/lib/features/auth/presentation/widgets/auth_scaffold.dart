@@ -30,8 +30,10 @@ class AuthScaffold extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final screenHeight = constraints.maxHeight;
-              final topHeaderHeight = (screenHeight * topSpacingFraction)
-                  .clamp(minTopHeaderHeight, maxTopHeaderHeight);
+              final topHeaderHeight = (screenHeight * topSpacingFraction).clamp(
+                minTopHeaderHeight,
+                maxTopHeaderHeight,
+              );
 
               return SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
@@ -67,4 +69,3 @@ class AuthScaffold extends StatelessWidget {
     );
   }
 }
-

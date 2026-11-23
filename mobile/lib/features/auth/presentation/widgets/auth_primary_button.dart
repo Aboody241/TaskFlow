@@ -34,14 +34,12 @@ class AuthPrimaryButton extends StatelessWidget {
         ),
         child: Ink(
           decoration: BoxDecoration(
-            gradient: gradient ??
+            gradient:
+                gradient ??
                 const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF8A63F8),
-                    Color(0xFF673BE1),
-                  ],
+                  colors: [Color(0xFF8A63F8), Color(0xFF673BE1)],
                 ),
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
@@ -77,4 +75,3 @@ class AuthPrimaryButton extends StatelessWidget {
     );
   }
 }
-

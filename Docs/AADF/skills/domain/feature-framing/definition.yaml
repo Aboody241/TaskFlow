@@ -1,0 +1,23 @@
+schema_version: 1
+id: feature-framing
+name: Feature Framing
+category: domain
+domain: product
+purpose: Turn a feature request or opportunity into a bounded problem statement and testable intended outcome.
+inputs:
+  - feature request or observed opportunity
+  - project baseline
+  - relevant requirements and constraints
+outputs:
+  - feature brief
+  - problem statement
+  - target users and scenarios
+  - assumptions and open questions
+mandatory_practices:
+  - Frame the user or product problem before proposing a solution.
+  - State in-scope and out-of-scope boundaries.
+  - Separate confirmed needs from inferred needs and assumptions.
+quality_criteria:
+  - The intended outcome is testable or has a clearly labelled proxy.
+  - The feature does not assume approval merely because it was requested.
+  - Important policy, data, technical, and dependency questions are visible.

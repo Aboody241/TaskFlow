@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Header title and subtitle for authentication screens.
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({
-    required this.title,
-    required this.subtitle,
-    super.key,
-  });
+  const AuthHeader({required this.title, required this.subtitle, super.key});
 
   final String title;
   final String subtitle;
@@ -38,4 +34,3 @@ class AuthHeader extends StatelessWidget {
     );
   }
 }
-

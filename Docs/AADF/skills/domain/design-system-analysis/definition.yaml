@@ -1,0 +1,22 @@
+schema_version: 1
+id: design-system-analysis
+name: Design System Analysis
+category: domain
+domain: ui
+purpose: Identify an existing interface system and determine what should be reused, extended, or corrected.
+inputs:
+  - project baseline
+  - relevant screens and source files
+  - component and style definitions when available
+outputs:
+  - design-system inventory
+  - reusable patterns and tokens
+  - consistency gaps and extension recommendations
+mandatory_practices:
+  - Inspect implemented components and styles before proposing new patterns.
+  - Separate observed conventions from inferred intended standards.
+  - Preserve useful existing patterns unless evidence supports replacement.
+quality_criteria:
+  - Reuse recommendations name the existing pattern or component.
+  - New patterns are justified by a documented gap.
+  - Inconsistencies are tied to a user, maintainability, or accessibility consequence.

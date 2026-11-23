@@ -91,8 +91,9 @@ class _RegisterPageState extends State<RegisterPage> {
               },
               builder: (context, state) {
                 final isLoading = state is AuthLoading;
-                final fieldErrors =
-                    state is AuthError ? state.fieldErrors : null;
+                final fieldErrors = state is AuthError
+                    ? state.fieldErrors
+                    : null;
 
                 return Form(
                   key: _formKey,
@@ -100,11 +101,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Brand logo placed in top space
-                      const Center(
-                        child: AuthLogo(
-                          height: 180,
-                        ),
-                      ),
+                      const Center(child: AuthLogo(height: 180)),
 
                       // Email Field
                       AuthTextField(
@@ -207,8 +204,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
                       // Confirm Password Field
                       AuthTextField(
-                        inputKey:
-                            const Key('register_password_confirmation_input'),
+                        inputKey: const Key(
+                          'register_password_confirmation_input',
+                        ),
                         controller: _passwordConfirmationController,
                         label: 'Confirm Password',
                         hintText: 'Confirm My Password',
@@ -222,8 +220,9 @@ class _RegisterPageState extends State<RegisterPage> {
                         },
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submit(),
-                        errorText: fieldErrors?['password_confirmation']
-                            ?.join('\n'),
+                        errorText: fieldErrors?['password_confirmation']?.join(
+                          '\n',
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please confirm your password';

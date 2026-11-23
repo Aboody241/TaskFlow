@@ -1,0 +1,53 @@
+schema_version: 1
+id: design-validation
+name: Design Validation
+version: "0.1.0"
+purpose: Assess whether design outputs are coherent, evidence-based, inclusive, and ready for implementation or approval.
+when_to_use:
+  - UX or UI work is ready for review.
+  - A design change may affect user outcomes, accessibility, consistency, or implementation scope.
+  - A user requests a design audit or release-readiness review.
+prerequisites:
+  - The design artifacts under review.
+  - Relevant project context and requirements.
+inputs:
+  - project baseline
+  - UX and UI artifacts under review
+  - design-system evidence
+  - applicable constraints and acceptance criteria
+mandatory_steps:
+  - define-review-scope-and-acceptance-criteria
+  - inspect-evidence-and-artifacts
+  - review-goal-flow-and-interface-alignment
+  - review-system-states-and-implementation-readiness
+  - perform-accessibility-risk-review
+  - classify-findings-and-determine-delivery-outcome
+  - document-corrections-and-residual-risks
+adaptive_steps:
+  - test-an-implemented-interface
+  - review-prototype-interactions
+  - run-assisted-technology-checks
+  - compare-against-research-or-analytics
+required_skills:
+  - design-review
+  - accessibility-review
+  - design-system-analysis
+required_knowledge:
+  - evidence-classification
+  - validation-severity-model
+  - interface-design-principles
+outputs:
+  - validation report
+  - finding register
+  - delivery outcome
+  - correction plan and residual-risk record
+quality_gates:
+  - evidence-traceability
+  - UX-UI-coherence
+  - inclusive-use-review
+  - implementation-readiness
+completion_criteria:
+  - Findings have evidence, severity, confidence, and a recommended action.
+  - The delivery outcome is explicit: ready, ready with documented follow-up, or revision required.
+  - Blocker findings are resolved or explicitly accepted by the user with their risks.
+  - Residual risks and verification needs are visible to the next implementer.

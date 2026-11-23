@@ -1,0 +1,38 @@
+schema_version: 1
+id: existing-project-analysis
+name: Existing Project Analysis
+version: "0.1.0"
+purpose: Establish a validated baseline for an existing digital product before design improvement work begins.
+when_to_use:
+  - The user asks to understand, audit, improve, or redesign an existing project.
+  - A later UX or UI workflow needs a reliable project baseline.
+inputs:
+  - user task
+  - target project
+  - available requirements and product material
+mandatory_steps:
+  - capture-task-and-boundaries
+  - inspect-project-evidence
+  - classify-evidence-and-unknowns
+  - map-current-experience
+  - assess-strengths-risks-and-opportunities
+  - validate-baseline
+adaptive_steps:
+  - inspect-live-product-or-prototype
+  - interview-stakeholders
+  - review-analytics-or-research
+required_skills:
+  - project-analysis
+required_knowledge:
+  - evidence-classification
+outputs:
+  - project-baseline
+  - evidence-register
+  - findings-and-priorities
+quality_gates:
+  - evidence-traceability
+  - scope-and-uncertainty-review
+completion_criteria:
+  - The current project state is described without unsupported claims.
+  - Strengths to preserve, risks to address, and unknowns are distinct.
+  - Recommended next workflow is justified by the baseline.
