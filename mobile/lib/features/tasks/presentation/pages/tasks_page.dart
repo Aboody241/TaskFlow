@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
@@ -7,6 +9,42 @@ import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
 import 'package:mobile/features/tasks/presentation/cubit/tasks_state.dart';
 import 'package:mobile/features/tasks/presentation/widgets/task_form_dialog.dart';
 import 'package:mobile/features/tasks/presentation/widgets/task_tile.dart';
+
+enum TaskSortOption {
+  newest('created_at', 'desc', 'Newest Created', Icons.schedule_rounded),
+  oldest('created_at', 'asc', 'Oldest Created', Icons.history_rounded),
+  dueDateAsc(
+    'due_date',
+    'asc',
+    'Due Date (Nearest)',
+    Icons.event_available_rounded,
+  ),
+  dueDateDesc(
+    'due_date',
+    'desc',
+    'Due Date (Furthest)',
+    Icons.event_busy_rounded,
+  ),
+  priorityHigh(
+    'priority',
+    'desc',
+    'Priority (High → Low)',
+    Icons.arrow_upward_rounded,
+  ),
+  priorityLow(
+    'priority',
+    'asc',
+    'Priority (Low → High)',
+    Icons.arrow_downward_rounded,
+  );
+
+  const TaskSortOption(this.field, this.direction, this.label, this.icon);
+
+  final String field;
+  final String direction;
+  final String label;
+  final IconData icon;
+}
 
 class TasksPage extends StatefulWidget {
   const TasksPage({this.initialProjectId, super.key});
@@ -19,36 +57,176 @@ class TasksPage extends StatefulWidget {
 
 class _TasksPageState extends State<TasksPage> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
+  Timer? _searchDebounce;
+
   String? _selectedStatus;
   String? _selectedPriority;
   late String? _selectedProjectId;
+  bool? _isOverdue;
+  TaskSortOption _selectedSort = TaskSortOption.newest;
 
   @override
   void initState() {
     super.initState();
     _selectedProjectId = widget.initialProjectId;
+    _scrollController.addListener(_onScroll);
+
     context.read<TasksCubit>().loadTasks(
       projectId: _selectedProjectId,
       status: _selectedStatus,
       priority: _selectedPriority,
+      overdue: _isOverdue,
+      sort: _selectedSort.field,
+      direction: _selectedSort.direction,
     );
     context.read<ProjectsCubit>().loadProjects();
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     super.dispose();
   }
 
-  void _onFilterChanged() {
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      context.read<TasksCubit>().loadMoreTasks();
+    }
+  }
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      _applyFilters();
+    });
+  }
+
+  void _applyFilters() {
+    final query = _searchController.text.trim();
     context.read<TasksCubit>().loadTasks(
       status: _selectedStatus,
       priority: _selectedPriority,
       projectId: _selectedProjectId,
-      search: _searchController.text.trim().isEmpty
-          ? null
-          : _searchController.text.trim(),
+      overdue: _isOverdue,
+      sort: _selectedSort.field,
+      direction: _selectedSort.direction,
+      search: query.isEmpty ? null : query,
+      clearStatus: _selectedStatus == null,
+      clearPriority: _selectedPriority == null,
+      clearProjectId: _selectedProjectId == null,
+      clearOverdue: _isOverdue == null,
+      clearSearch: query.isEmpty,
+    );
+  }
+
+  void _clearAllFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedStatus = null;
+      _selectedPriority = null;
+      _selectedProjectId = null;
+      _isOverdue = null;
+      _selectedSort = TaskSortOption.newest;
+    });
+    context.read<TasksCubit>().clearFilters();
+  }
+
+  bool get _hasActiveFilters {
+    return _searchController.text.isNotEmpty ||
+        _selectedStatus != null ||
+        _selectedPriority != null ||
+        _selectedProjectId != null ||
+        _isOverdue != null ||
+        _selectedSort != TaskSortOption.newest;
+  }
+
+  void _showSortBottomSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (bottomSheetContext) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(bottomSheetContext).size.height * 0.75,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 8.0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Sort Tasks',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () =>
+                              Navigator.of(bottomSheetContext).pop(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(),
+                  ...TaskSortOption.values.map((option) {
+                    final isSelected = _selectedSort == option;
+                    return ListTile(
+                      leading: Icon(
+                        option.icon,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                      ),
+                      title: Text(
+                        option.label,
+                        style: TextStyle(
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected ? AppColors.primary : null,
+                        ),
+                      ),
+                      trailing: isSelected
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.primary,
+                            )
+                          : null,
+                      onTap: () {
+                        Navigator.of(bottomSheetContext).pop();
+                        if (_selectedSort != option) {
+                          setState(() => _selectedSort = option);
+                          _applyFilters();
+                        }
+                      },
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -74,7 +252,6 @@ class _TasksPageState extends State<TasksPage> {
         dueDate: result['due_date'] as DateTime?,
       );
       if (success && mounted) {
-        // Also refresh projects so task counts update
         context.read<ProjectsCubit>().loadProjects();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Task created successfully')),
@@ -154,35 +331,38 @@ class _TasksPageState extends State<TasksPage> {
         title: Text(_selectedProjectId != null ? 'Project Tasks' : 'All Tasks'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _onFilterChanged,
+            icon: const Icon(Icons.sort_rounded),
+            tooltip: 'Sort Tasks',
+            onPressed: _showSortBottomSheet,
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh',
+            onPressed: _applyFilters,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreateDialog,
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('New Task'),
       ),
       body: Column(
         children: [
           // Search & Filter header
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search tasks...',
-                prefixIcon: const Icon(Icons.search),
+                hintText: 'Search tasks by title...',
+                prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: const Icon(Icons.clear_rounded),
                         onPressed: () {
                           _searchController.clear();
-                          _onFilterChanged();
+                          _applyFilters();
                         },
                       )
                     : null,
@@ -190,22 +370,72 @@ class _TasksPageState extends State<TasksPage> {
                   horizontal: 16,
                   vertical: 12,
                 ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
               ),
-              onSubmitted: (_) => _onFilterChanged(),
+              onChanged: _onSearchChanged,
+              onSubmitted: (_) => _applyFilters(),
             ),
           ),
-          // Status Filters
+
+          // Filters Row
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 4.0,
+            ),
             child: Row(
               children: [
+                // Reset / Clear button if filters applied
+                if (_hasActiveFilters) ...[
+                  ActionChip(
+                    avatar: const Icon(Icons.filter_alt_off_rounded, size: 16),
+                    label: const Text('Reset'),
+                    onPressed: _clearAllFilters,
+                    backgroundColor: Colors.grey.shade200,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+
+                // Overdue Quick Filter
+                FilterChip(
+                  avatar: Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: _isOverdue == true
+                        ? Colors.red.shade700
+                        : Colors.grey.shade600,
+                  ),
+                  label: const Text('Overdue'),
+                  selected: _isOverdue == true,
+                  selectedColor: Colors.red.shade50,
+                  checkmarkColor: Colors.red.shade700,
+                  labelStyle: TextStyle(
+                    color: _isOverdue == true ? Colors.red.shade900 : null,
+                    fontWeight: _isOverdue == true
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                  ),
+                  onSelected: (selected) {
+                    setState(() => _isOverdue = selected ? true : null);
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+
+                // Status Chips
                 FilterChip(
                   label: const Text('All Status'),
-                  selected: _selectedStatus == null,
+                  selected: _selectedStatus == null && _isOverdue == null,
                   onSelected: (selected) {
-                    setState(() => _selectedStatus = null);
-                    _onFilterChanged();
+                    setState(() {
+                      _selectedStatus = null;
+                      _isOverdue = null;
+                    });
+                    _applyFilters();
                   },
                 ),
                 const SizedBox(width: 8),
@@ -214,7 +444,7 @@ class _TasksPageState extends State<TasksPage> {
                   selected: _selectedStatus == 'todo',
                   onSelected: (selected) {
                     setState(() => _selectedStatus = selected ? 'todo' : null);
-                    _onFilterChanged();
+                    _applyFilters();
                   },
                 ),
                 const SizedBox(width: 8),
@@ -225,7 +455,7 @@ class _TasksPageState extends State<TasksPage> {
                     setState(
                       () => _selectedStatus = selected ? 'in_progress' : null,
                     );
-                    _onFilterChanged();
+                    _applyFilters();
                   },
                 ),
                 const SizedBox(width: 8),
@@ -236,24 +466,114 @@ class _TasksPageState extends State<TasksPage> {
                     setState(
                       () => _selectedStatus = selected ? 'completed' : null,
                     );
-                    _onFilterChanged();
+                    _applyFilters();
                   },
                 ),
+                const SizedBox(width: 8),
+
+                // Priority Chips
+                FilterChip(
+                  avatar: const CircleAvatar(
+                    radius: 4,
+                    backgroundColor: AppColors.priorityHigh,
+                  ),
+                  label: const Text('High Priority'),
+                  selected: _selectedPriority == 'high',
+                  onSelected: (selected) {
+                    setState(
+                      () => _selectedPriority = selected ? 'high' : null,
+                    );
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+                FilterChip(
+                  avatar: const CircleAvatar(
+                    radius: 4,
+                    backgroundColor: AppColors.priorityMedium,
+                  ),
+                  label: const Text('Medium Priority'),
+                  selected: _selectedPriority == 'medium',
+                  onSelected: (selected) {
+                    setState(
+                      () => _selectedPriority = selected ? 'medium' : null,
+                    );
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+                FilterChip(
+                  avatar: const CircleAvatar(
+                    radius: 4,
+                    backgroundColor: AppColors.priorityLow,
+                  ),
+                  label: const Text('Low Priority'),
+                  selected: _selectedPriority == 'low',
+                  onSelected: (selected) {
+                    setState(() => _selectedPriority = selected ? 'low' : null);
+                    _applyFilters();
+                  },
+                ),
+
+                // Project Chip
                 if (_selectedProjectId != null) ...[
                   const SizedBox(width: 8),
                   InputChip(
-                    label: const Text('Clear Project Filter'),
-                    avatar: const Icon(Icons.close, size: 16),
-                    onPressed: () {
+                    label: const Text('Project Filter'),
+                    avatar: const Icon(Icons.folder_outlined, size: 16),
+                    onDeleted: () {
                       setState(() => _selectedProjectId = null);
-                      _onFilterChanged();
+                      _applyFilters();
                     },
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 8),
+
+          // Active Sort Pill
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 2.0,
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: _showSortBottomSheet,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4.0,
+                      vertical: 2.0,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _selectedSort.icon,
+                          size: 14,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Sort: ${_selectedSort.label}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          // Task List Body
           Expanded(
             child: BlocConsumer<TasksCubit, TasksState>(
               listener: (context, state) {
@@ -273,40 +593,55 @@ class _TasksPageState extends State<TasksPage> {
 
                 if (state is TasksEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () async => _onFilterChanged(),
+                    onRefresh: () async => _applyFilters(),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.5,
+                          height: MediaQuery.of(context).size.height * 0.45,
                           child: Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  Icons.check_circle_outline,
-                                  size: 72,
+                                  _hasActiveFilters
+                                      ? Icons.filter_list_off_rounded
+                                      : Icons.check_circle_outline_rounded,
+                                  size: 64,
                                   color: Colors.grey.shade400,
                                 ),
                                 const SizedBox(height: 16),
-                                const Text(
-                                  'No tasks found',
-                                  style: TextStyle(
+                                Text(
+                                  _hasActiveFilters
+                                      ? 'No tasks match current filters'
+                                      : 'No tasks found',
+                                  style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Tap the button below to add your first task',
+                                  _hasActiveFilters
+                                      ? 'Try adjusting your search or filters'
+                                      : 'Tap the button below to add your first task',
                                   style: TextStyle(color: Colors.grey.shade600),
                                 ),
-                                const SizedBox(height: 24),
-                                ElevatedButton.icon(
-                                  onPressed: _openCreateDialog,
-                                  icon: const Icon(Icons.add),
-                                  label: const Text('Create Task'),
-                                ),
+                                const SizedBox(height: 20),
+                                if (_hasActiveFilters)
+                                  OutlinedButton.icon(
+                                    onPressed: _clearAllFilters,
+                                    icon: const Icon(
+                                      Icons.filter_alt_off_rounded,
+                                    ),
+                                    label: const Text('Clear Filters'),
+                                  )
+                                else
+                                  ElevatedButton.icon(
+                                    onPressed: _openCreateDialog,
+                                    icon: const Icon(Icons.add_rounded),
+                                    label: const Text('Create Task'),
+                                  ),
                               ],
                             ),
                           ),
@@ -317,13 +652,30 @@ class _TasksPageState extends State<TasksPage> {
                 }
 
                 if (state is TasksLoaded) {
+                  final tasks = state.tasks;
                   return RefreshIndicator(
-                    onRefresh: () async => _onFilterChanged(),
+                    onRefresh: () async => _applyFilters(),
                     child: ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 88),
-                      itemCount: state.tasks.length,
+                      controller: _scrollController,
+                      padding: const EdgeInsets.only(top: 4, bottom: 88),
+                      itemCount: tasks.length + (state.isLoadingMore ? 1 : 0),
                       itemBuilder: (context, index) {
-                        final task = state.tasks[index];
+                        if (index == tasks.length) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16.0),
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        final task = tasks[index];
                         return TaskTile(
                           task: task,
                           onStatusToggle: () {
@@ -340,8 +692,8 @@ class _TasksPageState extends State<TasksPage> {
 
                 return Center(
                   child: ElevatedButton.icon(
-                    onPressed: _onFilterChanged,
-                    icon: const Icon(Icons.refresh),
+                    onPressed: _applyFilters,
+                    icon: const Icon(Icons.refresh_rounded),
                     label: const Text('Try Again'),
                   ),
                 );

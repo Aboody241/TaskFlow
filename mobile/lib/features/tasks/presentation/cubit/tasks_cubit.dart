@@ -9,21 +9,59 @@ class TasksCubit extends Cubit<TasksState> {
 
   final TaskRepository repository;
 
+  static const int _perPage = 20;
+
   String? _currentStatus;
   String? _currentPriority;
   String? _currentProjectId;
   String? _currentSearch;
+  bool? _currentOverdue;
+  String? _currentSort;
+  String? _currentDirection;
+
+  int _currentPage = 1;
+  bool _hasReachedMax = false;
+  bool _isLoadingMore = false;
+
+  String? get currentStatus => _currentStatus;
+  String? get currentPriority => _currentPriority;
+  String? get currentProjectId => _currentProjectId;
+  String? get currentSearch => _currentSearch;
+  bool? get currentOverdue => _currentOverdue;
+  String? get currentSort => _currentSort;
+  String? get currentDirection => _currentDirection;
+  int get currentPage => _currentPage;
+  bool get hasReachedMax => _hasReachedMax;
+  bool get isLoadingMore => _isLoadingMore;
 
   Future<void> loadTasks({
     String? status,
     String? priority,
     String? projectId,
     String? search,
+    bool? overdue,
+    String? sort,
+    String? direction,
+    bool clearStatus = false,
+    bool clearPriority = false,
+    bool clearProjectId = false,
+    bool clearSearch = false,
+    bool clearOverdue = false,
+    bool clearSort = false,
   }) async {
-    _currentStatus = status ?? _currentStatus;
-    _currentPriority = priority ?? _currentPriority;
-    _currentProjectId = projectId ?? _currentProjectId;
-    _currentSearch = search ?? _currentSearch;
+    _currentStatus = clearStatus ? null : (status ?? _currentStatus);
+    _currentPriority = clearPriority ? null : (priority ?? _currentPriority);
+    _currentProjectId = clearProjectId
+        ? null
+        : (projectId ?? _currentProjectId);
+    _currentSearch = clearSearch ? null : (search ?? _currentSearch);
+    _currentOverdue = clearOverdue ? null : (overdue ?? _currentOverdue);
+    _currentSort = clearSort ? null : (sort ?? _currentSort);
+    _currentDirection = clearSort ? null : (direction ?? _currentDirection);
+
+    _currentPage = 1;
+    _hasReachedMax = false;
+    _isLoadingMore = false;
 
     emit(const TasksLoading());
     try {
@@ -32,6 +70,11 @@ class TasksCubit extends Cubit<TasksState> {
         priority: _currentPriority,
         projectId: _currentProjectId,
         search: _currentSearch,
+        overdue: _currentOverdue,
+        sort: _currentSort,
+        direction: _currentDirection,
+        page: _currentPage,
+        perPage: _perPage,
       );
 
       if (tasks.isEmpty) {
@@ -41,9 +84,15 @@ class TasksCubit extends Cubit<TasksState> {
             filterPriority: _currentPriority,
             filterProjectId: _currentProjectId,
             searchQuery: _currentSearch,
+            isOverdue: _currentOverdue,
+            sortBy: _currentSort,
+            sortDirection: _currentDirection,
           ),
         );
       } else {
+        if (tasks.length < _perPage) {
+          _hasReachedMax = true;
+        }
         emit(
           TasksLoaded(
             tasks: tasks,
@@ -51,6 +100,12 @@ class TasksCubit extends Cubit<TasksState> {
             filterPriority: _currentPriority,
             filterProjectId: _currentProjectId,
             searchQuery: _currentSearch,
+            isOverdue: _currentOverdue,
+            sortBy: _currentSort,
+            sortDirection: _currentDirection,
+            currentPage: _currentPage,
+            hasReachedMax: _hasReachedMax,
+            isLoadingMore: false,
           ),
         );
       }
@@ -61,12 +116,73 @@ class TasksCubit extends Cubit<TasksState> {
     }
   }
 
+  Future<void> loadMoreTasks() async {
+    if (_hasReachedMax || _isLoadingMore) return;
+    if (state is! TasksLoaded) return;
+
+    final currentState = state as TasksLoaded;
+    _isLoadingMore = true;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    try {
+      final nextPage = _currentPage + 1;
+      final newTasks = await repository.getTasks(
+        status: _currentStatus,
+        priority: _currentPriority,
+        projectId: _currentProjectId,
+        search: _currentSearch,
+        overdue: _currentOverdue,
+        sort: _currentSort,
+        direction: _currentDirection,
+        page: nextPage,
+        perPage: _perPage,
+      );
+
+      if (newTasks.isEmpty) {
+        _hasReachedMax = true;
+        emit(currentState.copyWith(isLoadingMore: false, hasReachedMax: true));
+      } else {
+        _currentPage = nextPage;
+        if (newTasks.length < _perPage) {
+          _hasReachedMax = true;
+        }
+        final updatedTasks = [...currentState.tasks, ...newTasks];
+        emit(
+          currentState.copyWith(
+            tasks: updatedTasks,
+            currentPage: _currentPage,
+            hasReachedMax: _hasReachedMax,
+            isLoadingMore: false,
+          ),
+        );
+      }
+    } on AppException catch (e) {
+      emit(currentState.copyWith(isLoadingMore: false));
+      emit(TasksError(e.message));
+    } catch (e) {
+      emit(currentState.copyWith(isLoadingMore: false));
+      emit(TasksError('Failed to load more tasks: ${e.toString()}'));
+    } finally {
+      _isLoadingMore = false;
+    }
+  }
+
   void clearFilters() {
     _currentStatus = null;
     _currentPriority = null;
     _currentProjectId = null;
     _currentSearch = null;
-    loadTasks();
+    _currentOverdue = null;
+    _currentSort = null;
+    _currentDirection = null;
+    loadTasks(
+      clearStatus: true,
+      clearPriority: true,
+      clearProjectId: true,
+      clearSearch: true,
+      clearOverdue: true,
+      clearSort: true,
+    );
   }
 
   Future<bool> createTask({

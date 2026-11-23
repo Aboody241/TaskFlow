@@ -23,6 +23,13 @@ void main() {
     priority: TaskPriority.medium,
   );
 
+  const testTask2 = TaskEntity(
+    id: 'task-2',
+    title: 'Write Documentation',
+    status: TaskStatus.inProgress,
+    priority: TaskPriority.high,
+  );
+
   group('TasksCubit', () {
     test('initial state is TasksInitial', () {
       expect(
@@ -52,8 +59,124 @@ void main() {
       act: (cubit) => cubit.loadTasks(),
       expect: () => [
         const TasksLoading(),
-        const TasksLoaded(tasks: [testTask]),
+        const TasksLoaded(tasks: [testTask], hasReachedMax: true),
       ],
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'loadTasks passes combined search, filters, overdue, and sort parameters',
+      build: () {
+        when(
+          () => mockRepository.getTasks(
+            search: 'Flutter',
+            status: 'todo',
+            priority: 'high',
+            projectId: 'proj-1',
+            overdue: true,
+            sort: 'due_date',
+            direction: 'asc',
+            page: 1,
+            perPage: 20,
+          ),
+        ).thenAnswer((_) async => [testTask]);
+        return TasksCubit(repository: mockRepository);
+      },
+      act: (cubit) => cubit.loadTasks(
+        search: 'Flutter',
+        status: 'todo',
+        priority: 'high',
+        projectId: 'proj-1',
+        overdue: true,
+        sort: 'due_date',
+        direction: 'asc',
+      ),
+      expect: () => [
+        const TasksLoading(),
+        const TasksLoaded(
+          tasks: [testTask],
+          searchQuery: 'Flutter',
+          filterStatus: 'todo',
+          filterPriority: 'high',
+          filterProjectId: 'proj-1',
+          isOverdue: true,
+          sortBy: 'due_date',
+          sortDirection: 'asc',
+          hasReachedMax: true,
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => mockRepository.getTasks(
+            search: 'Flutter',
+            status: 'todo',
+            priority: 'high',
+            projectId: 'proj-1',
+            overdue: true,
+            sort: 'due_date',
+            direction: 'asc',
+            page: 1,
+            perPage: 20,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'loadMoreTasks appends next page tasks and sets hasReachedMax when page is partial',
+      build: () {
+        when(
+          () => mockRepository.getTasks(page: 1, perPage: 20),
+        ).thenAnswer((_) async => List.generate(20, (i) => testTask));
+        when(
+          () => mockRepository.getTasks(page: 2, perPage: 20),
+        ).thenAnswer((_) async => [testTask2]);
+        return TasksCubit(repository: mockRepository);
+      },
+      act: (cubit) async {
+        await cubit.loadTasks();
+        await cubit.loadMoreTasks();
+      },
+      expect: () {
+        final firstPage = List.generate(20, (i) => testTask);
+        return [
+          const TasksLoading(),
+          TasksLoaded(tasks: firstPage, currentPage: 1, hasReachedMax: false),
+          TasksLoaded(
+            tasks: firstPage,
+            currentPage: 1,
+            hasReachedMax: false,
+            isLoadingMore: true,
+          ),
+          TasksLoaded(
+            tasks: [...firstPage, testTask2],
+            currentPage: 2,
+            hasReachedMax: true,
+            isLoadingMore: false,
+          ),
+        ];
+      },
+    );
+
+    blocTest<TasksCubit, TasksState>(
+      'clearFilters resets all filter values and reloads',
+      build: () {
+        when(
+          () => mockRepository.getTasks(),
+        ).thenAnswer((_) async => [testTask]);
+        return TasksCubit(repository: mockRepository);
+      },
+      act: (cubit) async {
+        await cubit.loadTasks(
+          search: 'query',
+          status: 'todo',
+          priority: 'low',
+          overdue: true,
+        );
+        cubit.clearFilters();
+      },
+      verify: (_) {
+        verify(() => mockRepository.getTasks()).called(1);
+      },
     );
 
     blocTest<TasksCubit, TasksState>(
@@ -88,7 +211,7 @@ void main() {
       act: (cubit) => cubit.toggleTaskStatus(testTask),
       expect: () => [
         const TasksLoading(),
-        const TasksLoaded(tasks: [testTask]),
+        const TasksLoaded(tasks: [testTask], hasReachedMax: true),
       ],
       verify: (_) {
         verify(

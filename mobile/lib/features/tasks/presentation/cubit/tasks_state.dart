@@ -23,6 +23,12 @@ class TasksLoaded extends TasksState {
     this.filterPriority,
     this.filterProjectId,
     this.searchQuery,
+    this.isOverdue,
+    this.sortBy,
+    this.sortDirection,
+    this.currentPage = 1,
+    this.hasReachedMax = false,
+    this.isLoadingMore = false,
   });
 
   final List<TaskEntity> tasks;
@@ -30,6 +36,50 @@ class TasksLoaded extends TasksState {
   final String? filterPriority;
   final String? filterProjectId;
   final String? searchQuery;
+  final bool? isOverdue;
+  final String? sortBy;
+  final String? sortDirection;
+  final int currentPage;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  TasksLoaded copyWith({
+    List<TaskEntity>? tasks,
+    String? filterStatus,
+    String? filterPriority,
+    String? filterProjectId,
+    String? searchQuery,
+    bool? isOverdue,
+    String? sortBy,
+    String? sortDirection,
+    int? currentPage,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    bool clearStatus = false,
+    bool clearPriority = false,
+    bool clearProjectId = false,
+    bool clearSearch = false,
+    bool clearOverdue = false,
+    bool clearSort = false,
+  }) {
+    return TasksLoaded(
+      tasks: tasks ?? this.tasks,
+      filterStatus: clearStatus ? null : (filterStatus ?? this.filterStatus),
+      filterPriority: clearPriority
+          ? null
+          : (filterPriority ?? this.filterPriority),
+      filterProjectId: clearProjectId
+          ? null
+          : (filterProjectId ?? this.filterProjectId),
+      searchQuery: clearSearch ? null : (searchQuery ?? this.searchQuery),
+      isOverdue: clearOverdue ? null : (isOverdue ?? this.isOverdue),
+      sortBy: clearSort ? null : (sortBy ?? this.sortBy),
+      sortDirection: clearSort ? null : (sortDirection ?? this.sortDirection),
+      currentPage: currentPage ?? this.currentPage,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -38,6 +88,12 @@ class TasksLoaded extends TasksState {
     filterPriority,
     filterProjectId,
     searchQuery,
+    isOverdue,
+    sortBy,
+    sortDirection,
+    currentPage,
+    hasReachedMax,
+    isLoadingMore,
   ];
 }
 
@@ -47,12 +103,18 @@ class TasksEmpty extends TasksState {
     this.filterPriority,
     this.filterProjectId,
     this.searchQuery,
+    this.isOverdue,
+    this.sortBy,
+    this.sortDirection,
   });
 
   final String? filterStatus;
   final String? filterPriority;
   final String? filterProjectId;
   final String? searchQuery;
+  final bool? isOverdue;
+  final String? sortBy;
+  final String? sortDirection;
 
   @override
   List<Object?> get props => [
@@ -60,6 +122,9 @@ class TasksEmpty extends TasksState {
     filterPriority,
     filterProjectId,
     searchQuery,
+    isOverdue,
+    sortBy,
+    sortDirection,
   ];
 }
 
