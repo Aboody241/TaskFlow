@@ -1,0 +1,122 @@
+schema_version: 1
+framework:
+  name: AADF
+  version: "0.1.0"
+  entry_point: AADF.md
+
+workflows:
+  - id: existing-project-analysis
+    path: workflows/existing-project-analysis/definition.yaml
+    purpose: Establish an evidence-based baseline for an existing digital product.
+    triggers:
+      - analyze an existing project
+      - understand a product before redesign
+      - audit current UX or UI
+    skills:
+      - project-analysis
+    knowledge:
+      - evidence-classification
+  - id: ux-improvement
+    path: workflows/ux-improvement/definition.yaml
+    purpose: Improve an existing user experience from an evidence-based project baseline.
+    triggers:
+      - improve a user flow
+      - reduce friction in an existing experience
+      - redesign a journey without changing approved product scope
+    skills:
+      - project-analysis
+      - user-flow-analysis
+      - ux-evaluation
+    knowledge:
+      - evidence-classification
+      - usability-principles
+  - id: ui-improvement
+    path: workflows/ui-improvement/definition.yaml
+    purpose: Improve an existing interface while preserving the approved user experience and product constraints.
+    triggers:
+      - improve a screen or interface
+      - make a UI clearer or more consistent
+      - apply an approved UX recommendation to the interface
+    skills:
+      - project-analysis
+      - design-system-analysis
+      - visual-hierarchy
+    knowledge:
+      - evidence-classification
+      - interface-design-principles
+  - id: design-validation
+    path: workflows/design-validation/definition.yaml
+    purpose: Validate design outputs against goals, evidence, system consistency, accessibility, and implementation readiness.
+    triggers:
+      - review a UX or UI proposal
+      - validate a design before implementation
+      - identify design defects or release risks
+    skills:
+      - design-review
+      - accessibility-review
+      - design-system-analysis
+    knowledge:
+      - evidence-classification
+      - validation-severity-model
+      - interface-design-principles
+  - id: new-feature-design
+    path: workflows/new-feature-design/definition.yaml
+    purpose: Frame, evaluate, and design a proposed feature without silently adding it to approved product scope.
+    triggers:
+      - design a new feature
+      - evaluate a feature idea
+      - turn an approved feature concept into a UX and UI specification
+    skills:
+      - project-analysis
+      - feature-framing
+      - feature-prioritization
+      - user-flow-analysis
+    knowledge:
+      - evidence-classification
+      - feature-decision-model
+
+skills:
+  - id: project-analysis
+    path: skills/global/project-analysis/definition.yaml
+    purpose: Inspect a project's product, UX, UI, and implementation context without prematurely proposing replacement.
+  - id: user-flow-analysis
+    path: skills/domain/user-flow-analysis/definition.yaml
+    purpose: Map an existing user journey, identify friction, and evaluate task completion.
+  - id: ux-evaluation
+    path: skills/domain/ux-evaluation/definition.yaml
+    purpose: Evaluate an experience against explicit goals and reusable usability principles.
+  - id: design-system-analysis
+    path: skills/domain/design-system-analysis/definition.yaml
+    purpose: Identify existing reusable interface rules, components, tokens, and consistency gaps.
+  - id: visual-hierarchy
+    path: skills/domain/visual-hierarchy/definition.yaml
+    purpose: Create an interface hierarchy that makes task-critical content and actions clear.
+  - id: design-review
+    path: skills/domain/design-review/definition.yaml
+    purpose: Review UX and UI outputs as one coherent, evidence-based solution.
+  - id: accessibility-review
+    path: skills/domain/accessibility-review/definition.yaml
+    purpose: Identify inclusive-use risks in interaction, content, structure, and visual presentation.
+  - id: feature-framing
+    path: skills/domain/feature-framing/definition.yaml
+    purpose: Define a feature problem, target users, desired outcome, boundaries, and assumptions before solution design.
+  - id: feature-prioritization
+    path: skills/domain/feature-prioritization/definition.yaml
+    purpose: Assess a proposed feature's value, risk, effort, and strategic fit without treating it as approved scope.
+
+knowledge:
+  - id: evidence-classification
+    path: knowledge/core/evidence-classification.md
+    purpose: Keep facts, observations, inferences, assumptions, and unknowns distinct.
+  - id: usability-principles
+    path: knowledge/core/usability-principles.md
+    purpose: Apply practical principles for clarity, control, feedback, error prevention, and accessibility.
+  - id: interface-design-principles
+    path: knowledge/core/interface-design-principles.md
+    purpose: Apply reusable principles for hierarchy, consistency, states, responsiveness, and inclusive interfaces.
+  - id: validation-severity-model
+    path: knowledge/core/validation-severity-model.md
+    purpose: Classify validation findings by user impact, scope, confidence, and release risk.
+  - id: feature-decision-model
+    path: knowledge/core/feature-decision-model.md
+    purpose: Keep feature opportunity, recommendation, approval, and implementation scope distinct.

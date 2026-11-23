@@ -1,0 +1,24 @@
+schema_version: 1
+id: visual-hierarchy
+name: Visual Hierarchy
+category: domain
+domain: ui
+purpose: Make task-critical content, actions, relationships, and states understandable at a glance.
+inputs:
+  - target user goal and flow
+  - content and interaction requirements
+  - applicable design-system evidence
+outputs:
+  - hierarchy rationale
+  - layout and component recommendations
+  - state and responsive considerations
+evaluation_dimensions:
+  - primary task prominence
+  - information grouping and scan order
+  - action priority
+  - readable contrast and typography
+  - responsive preservation of meaning
+quality_criteria:
+  - Visual emphasis corresponds to the user goal and action priority.
+  - Grouping and order reduce cognitive effort.
+  - The rationale works beyond a single ideal viewport or state.

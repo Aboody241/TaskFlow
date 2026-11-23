@@ -1,0 +1,22 @@
+schema_version: 1
+id: user-flow-analysis
+name: User Flow Analysis
+category: domain
+domain: ux
+purpose: Map a user journey and identify evidence-based friction, decision points, failure paths, and completion criteria.
+inputs:
+  - task or user goal
+  - current project baseline
+  - relevant screens, states, and requirements
+outputs:
+  - current-flow map
+  - friction register
+  - target-flow recommendation
+mandatory_practices:
+  - Define the user goal and successful completion condition.
+  - Include entry points, decisions, system feedback, exits, and recovery paths when they exist.
+  - Distinguish observed flow behaviour from inferred user intent.
+quality_criteria:
+  - The flow is traceable to project evidence.
+  - High-impact friction is prioritised by user impact and confidence.
+  - Proposed changes preserve approved scope unless explicitly approved otherwise.

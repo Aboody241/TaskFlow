@@ -1,0 +1,24 @@
+schema_version: 1
+id: accessibility-review
+name: Accessibility Review
+category: domain
+domain: quality
+purpose: Identify risks that could prevent people from perceiving, operating, understanding, or completing the intended task.
+inputs:
+  - interface specification or implemented interface
+  - interaction states and content
+  - responsive and technical constraints
+outputs:
+  - accessibility findings
+  - verification requirements
+  - residual risks
+review_dimensions:
+  - keyboard and focus behaviour
+  - semantic structure and labels
+  - color, contrast, and non-color cues
+  - text scaling, responsive layout, and localization
+  - errors, feedback, and recovery
+quality_criteria:
+  - Distinguishes verified defects from risks that need implementation testing.
+  - Names the affected interaction or content rather than making generic claims.
+  - Treats inaccessible critical paths as release-risk findings.

@@ -1,0 +1,29 @@
+aadf:
+  version: "0.1.0"
+  loading_strategy: progressive
+  activation: hybrid
+  workflow_selection: hybrid
+  execution: hybrid
+  state_persistence: adaptive
+
+decision_policy:
+  preserve_before_replace: true
+  feature_scope_requires_approval: true
+  material_decisions_require_user_confirmation: true
+  classify_information_as:
+    - confirmed
+    - observed
+    - inferred
+    - assumed
+    - unknown
+
+quality_policy:
+  gate_strategy: risk_based
+  recovery_strategy: hybrid
+  recovery_loop_limit: adaptive
+
+configuration_precedence:
+  - user_override
+  - workflow_configuration
+  - project_configuration
+  - global_defaults

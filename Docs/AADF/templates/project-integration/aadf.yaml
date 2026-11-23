@@ -1,0 +1,23 @@
+aadf:
+  source_version: "0.1.0"
+  entry_point: AADF.md
+
+project:
+  name: ""
+  product_type: ""
+  platforms: []
+
+enabled_components:
+  workflows:
+    - existing-project-analysis
+    - ux-improvement
+    - ui-improvement
+    - design-validation
+    - new-feature-design
+
+state:
+  directory: .aadf
+  persist:
+    - approved-decisions
+    - workflow-artifacts
+    - project-context

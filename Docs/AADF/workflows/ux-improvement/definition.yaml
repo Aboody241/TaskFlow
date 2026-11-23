@@ -1,0 +1,50 @@
+schema_version: 1
+id: ux-improvement
+name: UX Improvement
+version: "0.1.0"
+purpose: Improve an existing user journey through evidence-based, validated changes while preserving approved product scope.
+when_to_use:
+  - An existing flow creates friction, confusion, errors, or unnecessary effort.
+  - The user requests UX improvement for a screen, journey, or feature.
+  - Existing Project Analysis has produced a relevant baseline.
+prerequisites:
+  - A current project baseline, or enough project evidence to create one first.
+inputs:
+  - user task
+  - project baseline
+  - relevant requirements, screens, and constraints
+mandatory_steps:
+  - confirm-goal-boundaries-and-success-criteria
+  - map-current-user-flow
+  - evaluate-friction-and-evidence
+  - define-target-flow-and-rationale
+  - review-scope-and-material-decisions
+  - validate-target-experience
+  - deliver-recommendations-or-specification
+adaptive_steps:
+  - review-live-product-or-prototype
+  - inspect-analytics-or-research
+  - create-low-fidelity-flow-or-wireframe
+  - run-user-or-stakeholder-validation
+required_skills:
+  - project-analysis
+  - user-flow-analysis
+  - ux-evaluation
+required_knowledge:
+  - evidence-classification
+  - usability-principles
+outputs:
+  - current-flow map
+  - prioritised UX findings
+  - target-flow specification
+  - decision and risk record
+quality_gates:
+  - evidence-traceability
+  - goal-and-scope-alignment
+  - accessibility-and-recovery-review
+  - material-decision-confirmation
+completion_criteria:
+  - The target user goal and success condition are explicit.
+  - Proposed changes solve identified friction and preserve justified existing behaviour.
+  - Material scope or product-identity changes are confirmed by the user.
+  - Remaining risks, assumptions, and validation needs are visible.

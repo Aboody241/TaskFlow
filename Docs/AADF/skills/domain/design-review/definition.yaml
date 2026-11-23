@@ -1,0 +1,25 @@
+schema_version: 1
+id: design-review
+name: Design Review
+category: domain
+domain: quality
+purpose: Assess a UX and UI proposal as an integrated response to the target user goal, project evidence, and implementation constraints.
+inputs:
+  - project baseline
+  - UX and UI artifacts under review
+  - relevant requirements and constraints
+outputs:
+  - review findings
+  - severity and confidence ratings
+  - delivery recommendation
+review_dimensions:
+  - goal and task alignment
+  - evidence traceability
+  - UX and UI consistency
+  - design-system alignment
+  - state completeness
+  - implementation clarity
+quality_criteria:
+  - Findings identify the exact artifact, task, or state affected.
+  - Severity is justified using the validation severity model.
+  - The final recommendation clearly states whether the work is ready, conditionally ready, or needs revision.

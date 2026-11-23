@@ -1,0 +1,53 @@
+schema_version: 1
+id: ui-improvement
+name: UI Improvement
+version: "0.1.0"
+purpose: Produce an implementation-ready interface improvement that supports an approved user experience and respects the existing product system.
+when_to_use:
+  - The user requests an interface or screen improvement.
+  - An approved UX recommendation requires an interface specification.
+  - A UI inconsistency or accessibility concern needs a scoped correction.
+prerequisites:
+  - A current project baseline.
+  - An approved UX direction when the work changes a user journey.
+inputs:
+  - user task
+  - project baseline
+  - approved UX direction when applicable
+  - relevant screens, components, and implementation constraints
+mandatory_steps:
+  - confirm-interface-goal-and-boundaries
+  - inspect-existing-design-system
+  - define-content-action-and-hierarchy-priorities
+  - specify-interface-and-interaction-states
+  - review-responsive-accessible-and-error-states
+  - review-scope-and-material-decisions
+  - validate-implementation-readiness
+  - deliver-ui-specification
+adaptive_steps:
+  - create-wireframe-or-high-fidelity-mockup
+  - inspect-design-tokens-or-component-library
+  - prototype-critical-interactions
+  - run-visual-or-accessibility-review
+required_skills:
+  - project-analysis
+  - design-system-analysis
+  - visual-hierarchy
+required_knowledge:
+  - evidence-classification
+  - interface-design-principles
+outputs:
+  - UI specification
+  - component and state inventory
+  - hierarchy rationale
+  - implementation and validation notes
+quality_gates:
+  - design-system-alignment
+  - hierarchy-and-task-alignment
+  - state-and-accessibility-completeness
+  - material-decision-confirmation
+completion_criteria:
+  - The specification supports the declared user goal and approved UX direction.
+  - Components are reused or extended before new patterns are introduced.
+  - Relevant interaction, feedback, error, responsive, and accessibility states are specified or identified as risks.
+  - Implementation notes are clear enough for a developer or AI coding agent to apply.

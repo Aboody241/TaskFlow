@@ -1,0 +1,25 @@
+schema_version: 1
+id: ux-evaluation
+name: UX Evaluation
+category: domain
+domain: ux
+purpose: Evaluate an existing or proposed experience against task goals, user evidence, usability principles, and project constraints.
+inputs:
+  - project baseline
+  - current or proposed user flow
+  - applicable requirements and constraints
+outputs:
+  - evaluation findings
+  - prioritised recommendations
+  - residual risks
+evaluation_dimensions:
+  - task clarity
+  - information hierarchy
+  - feedback and system status
+  - user control and recovery
+  - cognitive effort
+  - accessibility and responsive risk
+quality_criteria:
+  - Findings name the affected user task and evidence.
+  - Severity is justified rather than implied by preference.
+  - Recommendations are actionable and scoped.

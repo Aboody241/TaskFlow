@@ -1,0 +1,54 @@
+schema_version: 1
+id: new-feature-design
+name: New Feature Design
+version: "0.1.0"
+purpose: Frame, assess, approve, and design a feature for an existing product while maintaining control of product scope.
+when_to_use:
+  - The user requests a new feature or capability.
+  - Analysis identifies a feature opportunity that needs a decision.
+  - An approved feature needs UX and UI design specifications.
+prerequisites:
+  - A current project baseline, or enough evidence to establish one first.
+inputs:
+  - feature request or opportunity
+  - project baseline
+  - product goals, requirements, and constraints
+mandatory_steps:
+  - frame-problem-users-outcome-and-boundaries
+  - inspect-current-journey-and-project-fit
+  - assess-value-risk-effort-and-confidence
+  - present-feature-recommendation-for-scope-decision
+  - confirm-approved-scope-before-solution-design
+  - define-target-user-flow
+  - specify-interface-and-states
+  - validate-design-and-delivery-readiness
+adaptive_steps:
+  - compare-solution-alternatives
+  - review-analytics-or-user-research
+  - create-concept-prototype
+  - run-user-or-stakeholder-validation
+  - split-feature-into-incremental-deliveries
+required_skills:
+  - project-analysis
+  - feature-framing
+  - feature-prioritization
+  - user-flow-analysis
+required_knowledge:
+  - evidence-classification
+  - feature-decision-model
+outputs:
+  - feature brief
+  - prioritization and scope-decision record
+  - approved target-flow specification
+  - UI specification
+  - validation and implementation notes
+quality_gates:
+  - problem-and-outcome-clarity
+  - evidence-and-prioritization-review
+  - explicit-scope-approval
+  - UX-UI-validation
+completion_criteria:
+  - The feature problem, user, outcome, boundaries, and uncertainty are explicit.
+  - A user scope decision is recorded before solution design is treated as approved work.
+  - The approved feature has a coherent UX, UI, validation, and implementation handoff.
+  - Deferred risks and post-release validation needs are visible.
