@@ -158,5 +158,40 @@ void main() {
       expect(find.text('Connection timeout'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders OfflineBanner when DashboardLoaded has isFromCache: true',
+      (tester) async {
+        const dashboard = DashboardEntity(
+          totalTasks: 5,
+          completedTasks: 3,
+          inProgressTasks: 1,
+          todoTasks: 1,
+          overdueTasks: 0,
+          completionPercentage: 60.0,
+          upcomingTasks: [],
+        );
+
+        when(() => mockDashboardCubit.state).thenReturn(
+          const DashboardLoaded(
+            dashboard: dashboard,
+            inProgressTasks: [],
+            isFromCache: true,
+          ),
+        );
+        when(
+          () => mockDashboardCubit.stream,
+        ).thenAnswer((_) => const Stream.empty());
+        when(() => mockDashboardCubit.loadDashboard()).thenAnswer((_) async {});
+
+        await tester.pumpWidget(buildTestableWidget());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Offline Mode — Showing cached summary (Read-only)'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

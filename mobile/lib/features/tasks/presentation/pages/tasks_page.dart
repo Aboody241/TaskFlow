@@ -423,6 +423,7 @@ class _TasksPageState extends State<TasksPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'tasks_fab',
         onPressed: _openCreateDialog,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

@@ -198,5 +198,32 @@ void main() {
       expect(find.text('No tasks found'), findsOneWidget);
       expect(find.text('Create Task'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders OfflineBanner when TasksLoaded has isFromCache: true',
+      (tester) async {
+        when(
+          () => mockTasksCubit.state,
+        ).thenReturn(const TasksLoaded(tasks: [testTask], isFromCache: true));
+        when(
+          () => mockTasksCubit.loadTasks(
+            projectId: any(named: 'projectId'),
+            status: any(named: 'status'),
+            priority: any(named: 'priority'),
+            overdue: any(named: 'overdue'),
+            sort: any(named: 'sort'),
+            direction: any(named: 'direction'),
+          ),
+        ).thenAnswer((_) async {});
+
+        await tester.pumpWidget(createWidgetUnderTest());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Offline Mode — Showing cached tasks (Read-only)'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

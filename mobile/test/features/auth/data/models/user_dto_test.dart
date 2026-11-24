@@ -22,6 +22,37 @@ void main() {
       expect(entity.email, 'user@example.com');
     });
 
+    test(
+      'UserDto gracefully ignores extra server fields and handles missing fields',
+      () {
+        final jsonWithExtras = {
+          'id': 'uuid-5678',
+          'name': 'Sarah',
+          'email': 'sarah@example.com',
+          'email_verified_at': '2026-01-01T00:00:00Z',
+          'avatar_url': 'https://example.com/avatar.png',
+          'role': 'admin',
+        };
+
+        final dto = UserDto.fromJson(jsonWithExtras);
+        expect(dto.id, 'uuid-5678');
+        expect(dto.name, 'Sarah');
+        expect(dto.email, 'sarah@example.com');
+
+        final minimal = UserDto.fromJson({});
+        expect(minimal.id, '');
+        expect(minimal.name, '');
+        expect(minimal.email, '');
+
+        final json = dto.toJson();
+        expect(json, {
+          'id': 'uuid-5678',
+          'name': 'Sarah',
+          'email': 'sarah@example.com',
+        });
+      },
+    );
+
     test('AuthResponseDto parses envelope correctly', () {
       final json = {
         'success': true,

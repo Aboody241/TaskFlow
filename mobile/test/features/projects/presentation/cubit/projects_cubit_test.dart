@@ -83,5 +83,83 @@ void main() {
         ).called(1);
       },
     );
+
+    blocTest<ProjectsCubit, ProjectsState>(
+      'createProject calls repository and reloads on success',
+      build: () {
+        when(
+          () => mockRepository.createProject(
+            name: 'New App',
+            description: 'New Description',
+          ),
+        ).thenAnswer((_) async => testProject);
+        when(
+          () => mockRepository.getProjects(),
+        ).thenAnswer((_) async => [testProject]);
+        return ProjectsCubit(repository: mockRepository);
+      },
+      act: (cubit) =>
+          cubit.createProject(name: 'New App', description: 'New Description'),
+      expect: () => [
+        const ProjectsLoading(),
+        const ProjectsLoaded([testProject]),
+      ],
+      verify: (_) {
+        verify(
+          () => mockRepository.createProject(
+            name: 'New App',
+            description: 'New Description',
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<ProjectsCubit, ProjectsState>(
+      'updateProject calls repository and reloads on success',
+      build: () {
+        when(
+          () => mockRepository.updateProject(
+            id: 'proj-1',
+            name: 'Updated App',
+            description: 'Updated Description',
+          ),
+        ).thenAnswer((_) async => testProject);
+        when(
+          () => mockRepository.getProjects(),
+        ).thenAnswer((_) async => [testProject]);
+        return ProjectsCubit(repository: mockRepository);
+      },
+      act: (cubit) => cubit.updateProject(
+        id: 'proj-1',
+        name: 'Updated App',
+        description: 'Updated Description',
+      ),
+      expect: () => [
+        const ProjectsLoading(),
+        const ProjectsLoaded([testProject]),
+      ],
+      verify: (_) {
+        verify(
+          () => mockRepository.updateProject(
+            id: 'proj-1',
+            name: 'Updated App',
+            description: 'Updated Description',
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<ProjectsCubit, ProjectsState>(
+      'createProject emits ProjectsError when repository throws AppException',
+      build: () {
+        when(
+          () =>
+              mockRepository.createProject(name: 'Fail App', description: null),
+        ).thenThrow(const ValidationException('Name is required'));
+        return ProjectsCubit(repository: mockRepository);
+      },
+      act: (cubit) => cubit.createProject(name: 'Fail App'),
+      expect: () => [const ProjectsError('Name is required')],
+    );
   });
 }

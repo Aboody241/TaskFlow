@@ -95,6 +95,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'projects_fab',
         onPressed: _openCreateDialog,
         icon: const Icon(Icons.add),
         label: const Text('New Project'),

@@ -70,11 +70,11 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 6 — Verification and hardening
 
-- [ ] Add unit tests for models, repositories, error mapping, cache policy, and Cubit/Bloc transitions.
-- [ ] Add widget tests for loading, success, empty, validation, retry, and offline states.
-- [ ] Add integration tests for authentication, task/project journeys, redirects, and offline recovery.
-- [ ] Verify secure logging, token handling, accessibility, responsive layouts, and performance on Android and iOS.
-- [ ] Test contract edge cases: pagination, validation errors, unauthorized responses, empty collections, and null due dates.
+- [x] Add unit tests for models, repositories, error mapping, cache policy, and Cubit/Bloc transitions.
+- [x] Add widget tests for loading, success, empty, validation, retry, and offline states.
+- [x] Add integration tests for authentication, task/project journeys, redirects, and offline recovery.
+- [x] Verify secure logging, token handling, accessibility, responsive layouts, and performance on Android and iOS.
+- [x] Test contract edge cases: pagination, validation errors, unauthorized responses, empty collections, and null due dates.
 
 **Exit criteria:** Required tests pass, critical journeys are covered, and no high-severity security or contract issue remains.
 
