@@ -38,7 +38,7 @@ class SharedPreferencesLocalCacheService implements LocalCacheService {
         error: e,
         stackTrace: st,
       );
-      throw const CacheException('Failed to write to local cache.');
+      throw CacheException('Failed to write to local cache: $e');
     }
   }
 
@@ -52,13 +52,15 @@ class SharedPreferencesLocalCacheService implements LocalCacheService {
     try {
       final encoded = jsonEncode(jsonValue);
       await saveString(key, encoded);
+    } on CacheException {
+      rethrow;
     } catch (e, st) {
       AppLogger.error(
         'Failed to save json to cache for key: $key',
         error: e,
         stackTrace: st,
       );
-      throw const CacheException('Failed to encode json to local cache.');
+      throw CacheException('Failed to encode json to local cache: $e');
     }
   }
 

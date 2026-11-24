@@ -18,8 +18,8 @@ class DashboardLocalDataSourceImpl implements DashboardLocalDataSource {
   @override
   Future<DashboardDto?> getCachedDashboard({String? userId}) async {
     final raw = cacheService.getJson(_cacheKey(userId));
-    if (raw is Map<String, dynamic>) {
-      return DashboardDto.fromJson(raw);
+    if (raw is Map) {
+      return DashboardDto.fromJson(Map<String, dynamic>.from(raw));
     }
     return null;
   }

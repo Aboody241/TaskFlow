@@ -31,7 +31,8 @@ class DashboardDto {
           (json['completion_percentage'] as num?)?.toDouble() ?? 0.0,
       upcomingTasks:
           (json['upcoming_tasks'] as List<dynamic>?)
-              ?.map((item) => TaskDto.fromJson(item as Map<String, dynamic>))
+              ?.whereType<Map>()
+              .map((item) => TaskDto.fromJson(Map<String, dynamic>.from(item)))
               .toList() ??
           const [],
     );

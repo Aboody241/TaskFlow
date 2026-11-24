@@ -144,7 +144,9 @@ void main() {
         ).thenAnswer((_) async => testUser);
         when(() => mockAuthRepository.logout()).thenAnswer((_) async {});
 
-        when(() => mockAuthRepository.isAuthenticated()).thenAnswer((_) async => false);
+        when(
+          () => mockAuthRepository.isAuthenticated(),
+        ).thenAnswer((_) async => false);
         await authCubit.checkAuthStatus();
 
         // 1. App starts trying to reach protected dashboard while unauthenticated

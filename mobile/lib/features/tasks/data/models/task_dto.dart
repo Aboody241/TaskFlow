@@ -40,9 +40,10 @@ class TaskDto {
           ? DateTime.tryParse(json['due_date'].toString())
           : null,
       isOverdue: json['is_overdue'] as bool? ?? false,
-      project:
-          json['project'] != null && json['project'] is Map<String, dynamic>
-          ? ProjectDto.fromJson(json['project'] as Map<String, dynamic>)
+      project: json['project'] != null && json['project'] is Map
+          ? ProjectDto.fromJson(
+              Map<String, dynamic>.from(json['project'] as Map),
+            )
           : null,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'].toString())

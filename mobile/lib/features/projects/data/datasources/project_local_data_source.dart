@@ -20,7 +20,8 @@ class ProjectLocalDataSourceImpl implements ProjectLocalDataSource {
     final raw = cacheService.getJson(_cacheKey(userId));
     if (raw is List) {
       return raw
-          .map((item) => ProjectDto.fromJson(item as Map<String, dynamic>))
+          .whereType<Map>()
+          .map((item) => ProjectDto.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
     return [];

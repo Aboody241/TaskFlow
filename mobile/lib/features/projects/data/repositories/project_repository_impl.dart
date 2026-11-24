@@ -1,4 +1,5 @@
 import 'package:mobile/core/errors/exceptions.dart';
+import 'package:mobile/core/utils/app_logger.dart';
 import 'package:mobile/features/projects/data/datasources/project_local_data_source.dart';
 import 'package:mobile/features/projects/data/datasources/project_remote_data_source.dart';
 import 'package:mobile/features/projects/domain/entities/project_entity.dart';
@@ -24,14 +25,32 @@ class ProjectRepositoryImpl implements ProjectRepository {
         perPage: perPage,
       );
       if (localDataSource != null && page == 1) {
-        await localDataSource!.cacheProjects(dtoList);
+        try {
+          await localDataSource!.cacheProjects(dtoList);
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to cache projects locally: $e',
+            error: e,
+            stackTrace: st,
+          );
+        }
       }
       return dtoList.map((dto) => dto.toEntity()).toList();
     } on NetworkException {
       if (localDataSource != null) {
-        final cached = await localDataSource!.getCachedProjects();
-        if (cached.isNotEmpty) {
-          return cached.map((dto) => dto.toEntity(isFromCache: true)).toList();
+        try {
+          final cached = await localDataSource!.getCachedProjects();
+          if (cached.isNotEmpty) {
+            return cached
+                .map((dto) => dto.toEntity(isFromCache: true))
+                .toList();
+          }
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to read cached projects: $e',
+            error: e,
+            stackTrace: st,
+          );
         }
       }
       rethrow;

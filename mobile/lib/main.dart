@@ -9,6 +9,8 @@ import 'package:mobile/core/storage/local_cache_service.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/core/theme/theme_cubit.dart';
+import 'package:mobile/core/utils/app_logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -34,7 +36,20 @@ void main() async {
 
   final config = AppConfig.fromEnvironment();
   final tokenStorage = SecureTokenStorage();
-  final localCacheService = SharedPreferencesLocalCacheService();
+
+  SharedPreferences? prefs;
+  try {
+    prefs = await SharedPreferences.getInstance();
+  } catch (e, st) {
+    AppLogger.warning(
+      'Failed to initialize SharedPreferences in main: $e',
+      error: e,
+      stackTrace: st,
+    );
+  }
+  final localCacheService = SharedPreferencesLocalCacheService(
+    preferences: prefs,
+  );
   final apiClient = ApiClient(config: config, tokenStorage: tokenStorage);
 
   // Auth setup

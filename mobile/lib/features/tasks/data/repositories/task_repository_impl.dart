@@ -1,4 +1,5 @@
 import 'package:mobile/core/errors/exceptions.dart';
+import 'package:mobile/core/utils/app_logger.dart';
 import 'package:mobile/features/tasks/data/datasources/task_local_data_source.dart';
 import 'package:mobile/features/tasks/data/datasources/task_remote_data_source.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
@@ -46,37 +47,55 @@ class TaskRepositoryImpl implements TaskRepository {
           priority == null &&
           projectId == null &&
           overdue == null) {
-        await localDataSource!.cacheTasks(dtoList);
+        try {
+          await localDataSource!.cacheTasks(dtoList);
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to cache tasks locally: $e',
+            error: e,
+            stackTrace: st,
+          );
+        }
       }
 
       return dtoList.map((dto) => dto.toEntity()).toList();
     } on NetworkException {
       if (localDataSource != null) {
-        final cached = await localDataSource!.getCachedTasks();
-        if (cached.isNotEmpty) {
-          var filtered = cached;
-          if (status != null) {
-            filtered = filtered.where((t) => t.status == status).toList();
-          }
-          if (priority != null) {
-            filtered = filtered.where((t) => t.priority == priority).toList();
-          }
-          if (projectId != null) {
-            filtered = filtered.where((t) => t.projectId == projectId).toList();
-          }
-          if (overdue == true) {
-            filtered = filtered.where((t) => t.isOverdue).toList();
-          }
-          if (search != null && search.isNotEmpty) {
-            filtered = filtered
-                .where(
-                  (t) => t.title.toLowerCase().contains(search.toLowerCase()),
-                )
+        try {
+          final cached = await localDataSource!.getCachedTasks();
+          if (cached.isNotEmpty) {
+            var filtered = cached;
+            if (status != null) {
+              filtered = filtered.where((t) => t.status == status).toList();
+            }
+            if (priority != null) {
+              filtered = filtered.where((t) => t.priority == priority).toList();
+            }
+            if (projectId != null) {
+              filtered = filtered
+                  .where((t) => t.projectId == projectId)
+                  .toList();
+            }
+            if (overdue == true) {
+              filtered = filtered.where((t) => t.isOverdue).toList();
+            }
+            if (search != null && search.isNotEmpty) {
+              filtered = filtered
+                  .where(
+                    (t) => t.title.toLowerCase().contains(search.toLowerCase()),
+                  )
+                  .toList();
+            }
+            return filtered
+                .map((dto) => dto.toEntity(isFromCache: true))
                 .toList();
           }
-          return filtered
-              .map((dto) => dto.toEntity(isFromCache: true))
-              .toList();
+        } catch (e, st) {
+          AppLogger.warning(
+            'Failed to read cached tasks: $e',
+            error: e,
+            stackTrace: st,
+          );
         }
       }
       rethrow;

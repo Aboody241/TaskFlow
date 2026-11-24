@@ -20,7 +20,8 @@ class TaskLocalDataSourceImpl implements TaskLocalDataSource {
     final raw = cacheService.getJson(_cacheKey(userId));
     if (raw is List) {
       return raw
-          .map((item) => TaskDto.fromJson(item as Map<String, dynamic>))
+          .whereType<Map>()
+          .map((item) => TaskDto.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     }
     return [];
