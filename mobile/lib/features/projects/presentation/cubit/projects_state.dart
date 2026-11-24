@@ -17,16 +17,22 @@ class ProjectsLoading extends ProjectsState {
 }
 
 class ProjectsLoaded extends ProjectsState {
-  const ProjectsLoaded(this.projects);
+  const ProjectsLoaded(this.projects, {this.isFromCache = false});
 
   final List<ProjectEntity> projects;
+  final bool isFromCache;
 
   @override
-  List<Object?> get props => [projects];
+  List<Object?> get props => [projects, isFromCache];
 }
 
 class ProjectsEmpty extends ProjectsState {
-  const ProjectsEmpty();
+  const ProjectsEmpty({this.isFromCache = false});
+
+  final bool isFromCache;
+
+  @override
+  List<Object?> get props => [isFromCache];
 }
 
 class ProjectsError extends ProjectsState {

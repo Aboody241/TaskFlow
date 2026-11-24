@@ -11,6 +11,7 @@ class DashboardEntity extends Equatable {
     required this.overdueTasks,
     required this.completionPercentage,
     required this.upcomingTasks,
+    this.isFromCache = false,
   });
 
   final int totalTasks;
@@ -20,6 +21,29 @@ class DashboardEntity extends Equatable {
   final int overdueTasks;
   final double completionPercentage;
   final List<TaskEntity> upcomingTasks;
+  final bool isFromCache;
+
+  DashboardEntity copyWith({
+    int? totalTasks,
+    int? completedTasks,
+    int? inProgressTasks,
+    int? todoTasks,
+    int? overdueTasks,
+    double? completionPercentage,
+    List<TaskEntity>? upcomingTasks,
+    bool? isFromCache,
+  }) {
+    return DashboardEntity(
+      totalTasks: totalTasks ?? this.totalTasks,
+      completedTasks: completedTasks ?? this.completedTasks,
+      inProgressTasks: inProgressTasks ?? this.inProgressTasks,
+      todoTasks: todoTasks ?? this.todoTasks,
+      overdueTasks: overdueTasks ?? this.overdueTasks,
+      completionPercentage: completionPercentage ?? this.completionPercentage,
+      upcomingTasks: upcomingTasks ?? this.upcomingTasks,
+      isFromCache: isFromCache ?? this.isFromCache,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -30,5 +54,6 @@ class DashboardEntity extends Equatable {
     overdueTasks,
     completionPercentage,
     upcomingTasks,
+    isFromCache,
   ];
 }

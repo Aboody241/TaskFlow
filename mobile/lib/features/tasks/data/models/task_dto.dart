@@ -65,7 +65,23 @@ class TaskDto {
     };
   }
 
-  TaskEntity toEntity() {
+  Map<String, dynamic> toCacheJson() {
+    return {
+      'id': id,
+      'project_id': projectId,
+      'title': title,
+      'description': description,
+      'status': status,
+      'priority': priority,
+      'due_date': dueDate?.toIso8601String(),
+      'is_overdue': isOverdue,
+      'project': project?.toCacheJson(),
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
+  }
+
+  TaskEntity toEntity({bool isFromCache = false}) {
     return TaskEntity(
       id: id,
       projectId: projectId,
@@ -75,9 +91,10 @@ class TaskDto {
       priority: TaskPriority.fromString(priority),
       dueDate: dueDate,
       isOverdue: isOverdue,
-      project: project?.toEntity(),
+      project: project?.toEntity(isFromCache: isFromCache),
       createdAt: createdAt,
       updatedAt: updatedAt,
+      isFromCache: isFromCache,
     );
   }
 }

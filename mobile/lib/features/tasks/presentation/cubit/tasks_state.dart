@@ -29,6 +29,7 @@ class TasksLoaded extends TasksState {
     this.currentPage = 1,
     this.hasReachedMax = false,
     this.isLoadingMore = false,
+    this.isFromCache = false,
   });
 
   final List<TaskEntity> tasks;
@@ -42,6 +43,7 @@ class TasksLoaded extends TasksState {
   final int currentPage;
   final bool hasReachedMax;
   final bool isLoadingMore;
+  final bool isFromCache;
 
   TasksLoaded copyWith({
     List<TaskEntity>? tasks,
@@ -55,6 +57,7 @@ class TasksLoaded extends TasksState {
     int? currentPage,
     bool? hasReachedMax,
     bool? isLoadingMore,
+    bool? isFromCache,
     bool clearStatus = false,
     bool clearPriority = false,
     bool clearProjectId = false,
@@ -78,6 +81,7 @@ class TasksLoaded extends TasksState {
       currentPage: currentPage ?? this.currentPage,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      isFromCache: isFromCache ?? this.isFromCache,
     );
   }
 
@@ -94,6 +98,7 @@ class TasksLoaded extends TasksState {
     currentPage,
     hasReachedMax,
     isLoadingMore,
+    isFromCache,
   ];
 }
 
@@ -106,6 +111,7 @@ class TasksEmpty extends TasksState {
     this.isOverdue,
     this.sortBy,
     this.sortDirection,
+    this.isFromCache = false,
   });
 
   final String? filterStatus;
@@ -115,6 +121,7 @@ class TasksEmpty extends TasksState {
   final bool? isOverdue;
   final String? sortBy;
   final String? sortDirection;
+  final bool isFromCache;
 
   @override
   List<Object?> get props => [
@@ -125,6 +132,7 @@ class TasksEmpty extends TasksState {
     isOverdue,
     sortBy,
     sortDirection,
+    isFromCache,
   ];
 }
 

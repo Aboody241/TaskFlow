@@ -60,11 +60,11 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 5 — Limited offline read-only support
 
-- [ ] Define the minimum read-only cache for recently loaded projects, tasks, and dashboard data.
-- [ ] Show cached data clearly when the network is unavailable.
-- [ ] Keep all writes online; do not add an implicit sync queue.
-- [ ] Invalidate or re-scope cached data on refresh, logout, and account changes.
-- [ ] Test recovery when connectivity returns.
+- [x] Define the minimum read-only cache for recently loaded projects, tasks, and dashboard data.
+- [x] Show cached data clearly when the network is unavailable.
+- [x] Keep all writes online; do not add an implicit sync queue.
+- [x] Invalidate or re-scope cached data on refresh, logout, and account changes.
+- [x] Test recovery when connectivity returns.
 
 **Exit criteria:** Previously loaded read-only data remains useful offline without creating stale writes or leaking data between accounts.
 

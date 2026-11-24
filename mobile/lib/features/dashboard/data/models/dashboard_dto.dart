@@ -45,11 +45,11 @@ class DashboardDto {
       'todo_tasks': todoTasks,
       'overdue_tasks': overdueTasks,
       'completion_percentage': completionPercentage,
-      'upcoming_tasks': upcomingTasks.map((t) => t.toJson()).toList(),
+      'upcoming_tasks': upcomingTasks.map((t) => t.toCacheJson()).toList(),
     };
   }
 
-  DashboardEntity toEntity() {
+  DashboardEntity toEntity({bool isFromCache = false}) {
     return DashboardEntity(
       totalTasks: totalTasks,
       completedTasks: completedTasks,
@@ -57,7 +57,10 @@ class DashboardDto {
       todoTasks: todoTasks,
       overdueTasks: overdueTasks,
       completionPercentage: completionPercentage,
-      upcomingTasks: upcomingTasks.map((t) => t.toEntity()).toList(),
+      upcomingTasks: upcomingTasks
+          .map((t) => t.toEntity(isFromCache: isFromCache))
+          .toList(),
+      isFromCache: isFromCache,
     );
   }
 }

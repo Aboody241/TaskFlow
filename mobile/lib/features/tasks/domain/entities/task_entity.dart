@@ -59,6 +59,7 @@ class TaskEntity extends Equatable {
     this.project,
     this.createdAt,
     this.updatedAt,
+    this.isFromCache = false,
   });
 
   final String id;
@@ -72,8 +73,39 @@ class TaskEntity extends Equatable {
   final ProjectEntity? project;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isFromCache;
 
   bool get isCompleted => status == TaskStatus.completed;
+
+  TaskEntity copyWith({
+    String? id,
+    String? projectId,
+    String? title,
+    String? description,
+    TaskStatus? status,
+    TaskPriority? priority,
+    DateTime? dueDate,
+    bool? isOverdue,
+    ProjectEntity? project,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    bool? isFromCache,
+  }) {
+    return TaskEntity(
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      status: status ?? this.status,
+      priority: priority ?? this.priority,
+      dueDate: dueDate ?? this.dueDate,
+      isOverdue: isOverdue ?? this.isOverdue,
+      project: project ?? this.project,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isFromCache: isFromCache ?? this.isFromCache,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -88,5 +120,6 @@ class TaskEntity extends Equatable {
     project,
     createdAt,
     updatedAt,
+    isFromCache,
   ];
 }

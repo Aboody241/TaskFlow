@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
@@ -917,38 +918,52 @@ class _TasksPageState extends State<TasksPage> {
                   return RefreshIndicator(
                     onRefresh: () async => _applyFilters(),
                     color: AppColors.primary,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.only(top: 4, bottom: 88),
-                      itemCount: tasks.length + (state.isLoadingMore ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index == tasks.length) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16.0),
-                            child: Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
+                    child: Column(
+                      children: [
+                        if (state.isFromCache)
+                          const OfflineBanner(
+                            message:
+                                'Offline Mode — Showing cached tasks (Read-only)',
+                          ),
+                        Expanded(
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.only(top: 4, bottom: 88),
+                            itemCount:
+                                tasks.length + (state.isLoadingMore ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == tasks.length) {
+                                return const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 16.0),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
 
-                        final task = tasks[index];
-                        return TaskTile(
-                          task: task,
-                          onStatusToggle: () {
-                            context.read<TasksCubit>().toggleTaskStatus(task);
-                            context.read<ProjectsCubit>().loadProjects();
-                          },
-                          onTap: () => _openEditDialog(task),
-                          onDelete: () => _confirmDelete(task),
-                        );
-                      },
+                              final task = tasks[index];
+                              return TaskTile(
+                                task: task,
+                                onStatusToggle: () {
+                                  context.read<TasksCubit>().toggleTaskStatus(
+                                    task,
+                                  );
+                                  context.read<ProjectsCubit>().loadProjects();
+                                },
+                                onTap: () => _openEditDialog(task),
+                                onDelete: () => _confirmDelete(task),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

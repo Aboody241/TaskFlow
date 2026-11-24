@@ -93,6 +93,7 @@ class TasksCubit extends Cubit<TasksState> {
         if (tasks.length < _perPage) {
           _hasReachedMax = true;
         }
+        final isFromCache = tasks.any((t) => t.isFromCache);
         emit(
           TasksLoaded(
             tasks: tasks,
@@ -106,6 +107,7 @@ class TasksCubit extends Cubit<TasksState> {
             currentPage: _currentPage,
             hasReachedMax: _hasReachedMax,
             isLoadingMore: false,
+            isFromCache: isFromCache,
           ),
         );
       }

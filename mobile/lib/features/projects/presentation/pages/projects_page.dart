@@ -8,6 +8,7 @@ import 'package:mobile/features/projects/presentation/widgets/delete_project_dia
 import 'package:mobile/features/projects/presentation/widgets/project_card.dart';
 import 'package:mobile/features/projects/presentation/widgets/project_form_dialog.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/core/widgets/offline_banner.dart';
 
 class ProjectsPage extends StatefulWidget {
   const ProjectsPage({super.key});
@@ -162,23 +163,34 @@ class _ProjectsPageState extends State<ProjectsPage> {
           if (state is ProjectsLoaded) {
             return RefreshIndicator(
               onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
-              child: ListView.builder(
-                padding: const EdgeInsets.only(top: 8, bottom: 88),
-                itemCount: state.projects.length,
-                itemBuilder: (context, index) {
-                  final project = state.projects[index];
-                  return ProjectCard(
-                    project: project,
-                    onTap: () {
-                      // Navigate to tasks filtered by this project
-                      context.push(
-                        '${AppRoutes.tasks}?projectId=${project.id}',
-                      );
-                    },
-                    onEdit: () => _openEditDialog(project),
-                    onDelete: () => _confirmDelete(project),
-                  );
-                },
+              child: Column(
+                children: [
+                  if (state.isFromCache)
+                    const OfflineBanner(
+                      message:
+                          'Offline Mode — Showing cached projects (Read-only)',
+                    ),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(top: 8, bottom: 88),
+                      itemCount: state.projects.length,
+                      itemBuilder: (context, index) {
+                        final project = state.projects[index];
+                        return ProjectCard(
+                          project: project,
+                          onTap: () {
+                            // Navigate to tasks filtered by this project
+                            context.push(
+                              '${AppRoutes.tasks}?projectId=${project.id}',
+                            );
+                          },
+                          onEdit: () => _openEditDialog(project),
+                          onDelete: () => _confirmDelete(project),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             );
           }

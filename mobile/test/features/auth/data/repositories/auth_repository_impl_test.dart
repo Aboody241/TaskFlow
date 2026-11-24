@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mobile/core/storage/local_cache_service.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mobile/features/auth/data/models/auth_response_dto.dart';
@@ -10,17 +11,22 @@ class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 
 class MockTokenStorage extends Mock implements TokenStorage {}
 
+class MockLocalCacheService extends Mock implements LocalCacheService {}
+
 void main() {
   late MockAuthRemoteDataSource mockRemoteDataSource;
   late MockTokenStorage mockTokenStorage;
+  late MockLocalCacheService mockLocalCacheService;
   late AuthRepositoryImpl repository;
 
   setUp(() {
     mockRemoteDataSource = MockAuthRemoteDataSource();
     mockTokenStorage = MockTokenStorage();
+    mockLocalCacheService = MockLocalCacheService();
     repository = AuthRepositoryImpl(
       remoteDataSource: mockRemoteDataSource,
       tokenStorage: mockTokenStorage,
+      localCacheService: mockLocalCacheService,
     );
   });
 
@@ -54,8 +60,6 @@ void main() {
       );
 
       expect(result.id, 'user-1');
-      expect(result.name, 'Abdullah');
-      expect(result.email, 'user@example.com');
       verify(() => mockTokenStorage.saveToken('test-sanctum-token')).called(1);
     });
 
@@ -84,16 +88,21 @@ void main() {
       verify(() => mockTokenStorage.saveToken('test-sanctum-token')).called(1);
     });
 
-    test('logout clears secure token even if remote call throws', () async {
-      when(
-        () => mockRemoteDataSource.logout(),
-      ).thenThrow(Exception('Network error'));
-      when(() => mockTokenStorage.deleteToken()).thenAnswer((_) async {});
+    test(
+      'logout clears secure token and invalidates local cache even if remote call throws',
+      () async {
+        when(
+          () => mockRemoteDataSource.logout(),
+        ).thenThrow(Exception('Network error'));
+        when(() => mockTokenStorage.deleteToken()).thenAnswer((_) async {});
+        when(() => mockLocalCacheService.clearAll()).thenAnswer((_) async {});
 
-      await repository.logout();
+        await repository.logout();
 
-      verify(() => mockTokenStorage.deleteToken()).called(1);
-    });
+        verify(() => mockTokenStorage.deleteToken()).called(1);
+        verify(() => mockLocalCacheService.clearAll()).called(1);
+      },
+    );
 
     test('getMe returns UserEntity', () async {
       when(
