@@ -149,8 +149,9 @@ class _TasksPageState extends State<TasksPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (bottomSheetContext) {
         return SafeArea(
@@ -164,6 +165,17 @@ class _TasksPageState extends State<TasksPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20.0,
@@ -177,6 +189,7 @@ class _TasksPageState extends State<TasksPage> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         IconButton(
@@ -327,60 +340,206 @@ class _TasksPageState extends State<TasksPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FE),
       appBar: AppBar(
-        title: Text(_selectedProjectId != null ? 'Project Tasks' : 'All Tasks'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _selectedProjectId != null ? 'Project Tasks' : 'All Tasks',
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            BlocBuilder<TasksCubit, TasksState>(
+              builder: (context, state) {
+                if (state is TasksLoaded) {
+                  final total = state.tasks.length;
+                  final completed = state.tasks
+                      .where((t) => t.isCompleted)
+                      .length;
+                  return Text(
+                    '$total tasks · $completed completed',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.normal,
+                      color: AppColors.textSecondary,
+                    ),
+                  );
+                }
+                return const Text(
+                  'Manage and track your tasks',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.normal,
+                    color: AppColors.textSecondary,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.sort_rounded),
+            icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: const Icon(
+                Icons.sort_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
+            ),
             tooltip: 'Sort Tasks',
             onPressed: _showSortBottomSheet,
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: const Icon(
+                Icons.refresh_rounded,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
+            ),
             tooltip: 'Refresh',
             onPressed: _applyFilters,
           ),
+          const SizedBox(width: 8),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreateDialog,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 3,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('New Task'),
+        label: const Text(
+          'New Task',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
       body: Column(
         children: [
-          // Search & Filter header
+          // Search Bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search tasks by title...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          _applyFilters();
-                        },
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
-                ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              onChanged: _onSearchChanged,
-              onSubmitted: (_) => _applyFilters(),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Search tasks by title...',
+                  hintStyle: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey.shade400,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.primary,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.clear_rounded,
+                            color: Colors.grey,
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            _applyFilters();
+                          },
+                        )
+                      : null,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                ),
+                onChanged: _onSearchChanged,
+                onSubmitted: (_) => _applyFilters(),
+              ),
             ),
           ),
 
-          // Filters Row
+          // Primary Status Tabs
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 4.0,
+            ),
+            child: Row(
+              children: [
+                _buildStatusTab(
+                  label: 'All Status',
+                  isSelected: _selectedStatus == null && _isOverdue == null,
+                  onTap: () {
+                    setState(() {
+                      _selectedStatus = null;
+                      _isOverdue = null;
+                    });
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildStatusTab(
+                  label: 'To Do',
+                  isSelected: _selectedStatus == 'todo',
+                  onTap: () {
+                    setState(() => _selectedStatus = 'todo');
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildStatusTab(
+                  label: 'In Progress',
+                  isSelected: _selectedStatus == 'in_progress',
+                  onTap: () {
+                    setState(() => _selectedStatus = 'in_progress');
+                    _applyFilters();
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildStatusTab(
+                  label: 'Completed',
+                  isSelected: _selectedStatus == 'completed',
+                  onTap: () {
+                    setState(() => _selectedStatus = 'completed');
+                    _applyFilters();
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          // Secondary Filter Chips Row
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
@@ -392,10 +551,25 @@ class _TasksPageState extends State<TasksPage> {
                 // Reset / Clear button if filters applied
                 if (_hasActiveFilters) ...[
                   ActionChip(
-                    avatar: const Icon(Icons.filter_alt_off_rounded, size: 16),
-                    label: const Text('Reset'),
+                    avatar: const Icon(
+                      Icons.filter_alt_off_rounded,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
+                    label: const Text(
+                      'Reset',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
                     onPressed: _clearAllFilters,
-                    backgroundColor: Colors.grey.shade200,
+                    backgroundColor: AppColors.cardPurple,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -404,7 +578,7 @@ class _TasksPageState extends State<TasksPage> {
                 FilterChip(
                   avatar: Icon(
                     Icons.warning_amber_rounded,
-                    size: 16,
+                    size: 15,
                     color: _isOverdue == true
                         ? Colors.red.shade700
                         : Colors.grey.shade600,
@@ -413,11 +587,23 @@ class _TasksPageState extends State<TasksPage> {
                   selected: _isOverdue == true,
                   selectedColor: Colors.red.shade50,
                   checkmarkColor: Colors.red.shade700,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: _isOverdue == true
+                        ? Colors.red.shade300
+                        : Colors.grey.shade300,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   labelStyle: TextStyle(
-                    color: _isOverdue == true ? Colors.red.shade900 : null,
+                    fontSize: 12,
+                    color: _isOverdue == true
+                        ? Colors.red.shade900
+                        : AppColors.textSecondary,
                     fontWeight: _isOverdue == true
-                        ? FontWeight.w600
-                        : FontWeight.normal,
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                   onSelected: (selected) {
                     setState(() => _isOverdue = selected ? true : null);
@@ -426,59 +612,34 @@ class _TasksPageState extends State<TasksPage> {
                 ),
                 const SizedBox(width: 8),
 
-                // Status Chips
-                FilterChip(
-                  label: const Text('All Status'),
-                  selected: _selectedStatus == null && _isOverdue == null,
-                  onSelected: (selected) {
-                    setState(() {
-                      _selectedStatus = null;
-                      _isOverdue = null;
-                    });
-                    _applyFilters();
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('To Do'),
-                  selected: _selectedStatus == 'todo',
-                  onSelected: (selected) {
-                    setState(() => _selectedStatus = selected ? 'todo' : null);
-                    _applyFilters();
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('In Progress'),
-                  selected: _selectedStatus == 'in_progress',
-                  onSelected: (selected) {
-                    setState(
-                      () => _selectedStatus = selected ? 'in_progress' : null,
-                    );
-                    _applyFilters();
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('Completed'),
-                  selected: _selectedStatus == 'completed',
-                  onSelected: (selected) {
-                    setState(
-                      () => _selectedStatus = selected ? 'completed' : null,
-                    );
-                    _applyFilters();
-                  },
-                ),
-                const SizedBox(width: 8),
-
-                // Priority Chips
+                // Priority Filter Chips
                 FilterChip(
                   avatar: const CircleAvatar(
-                    radius: 4,
+                    radius: 3.5,
                     backgroundColor: AppColors.priorityHigh,
                   ),
                   label: const Text('High Priority'),
                   selected: _selectedPriority == 'high',
+                  selectedColor: const Color(0xFFFEF2F2),
+                  checkmarkColor: AppColors.priorityHigh,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: _selectedPriority == 'high'
+                        ? AppColors.priorityHigh.withValues(alpha: 0.5)
+                        : Colors.grey.shade300,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: _selectedPriority == 'high'
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: _selectedPriority == 'high'
+                        ? AppColors.priorityHigh
+                        : AppColors.textSecondary,
+                  ),
                   onSelected: (selected) {
                     setState(
                       () => _selectedPriority = selected ? 'high' : null,
@@ -487,13 +648,34 @@ class _TasksPageState extends State<TasksPage> {
                   },
                 ),
                 const SizedBox(width: 8),
+
                 FilterChip(
                   avatar: const CircleAvatar(
-                    radius: 4,
+                    radius: 3.5,
                     backgroundColor: AppColors.priorityMedium,
                   ),
                   label: const Text('Medium Priority'),
                   selected: _selectedPriority == 'medium',
+                  selectedColor: const Color(0xFFFFFBEB),
+                  checkmarkColor: AppColors.priorityMedium,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: _selectedPriority == 'medium'
+                        ? AppColors.priorityMedium.withValues(alpha: 0.5)
+                        : Colors.grey.shade300,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: _selectedPriority == 'medium'
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: _selectedPriority == 'medium'
+                        ? AppColors.priorityMedium
+                        : AppColors.textSecondary,
+                  ),
                   onSelected: (selected) {
                     setState(
                       () => _selectedPriority = selected ? 'medium' : null,
@@ -502,13 +684,34 @@ class _TasksPageState extends State<TasksPage> {
                   },
                 ),
                 const SizedBox(width: 8),
+
                 FilterChip(
                   avatar: const CircleAvatar(
-                    radius: 4,
+                    radius: 3.5,
                     backgroundColor: AppColors.priorityLow,
                   ),
                   label: const Text('Low Priority'),
                   selected: _selectedPriority == 'low',
+                  selectedColor: const Color(0xFFF0F9FF),
+                  checkmarkColor: AppColors.priorityLow,
+                  backgroundColor: Colors.white,
+                  side: BorderSide(
+                    color: _selectedPriority == 'low'
+                        ? AppColors.priorityLow.withValues(alpha: 0.5)
+                        : Colors.grey.shade300,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: _selectedPriority == 'low'
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: _selectedPriority == 'low'
+                        ? AppColors.priorityLow
+                        : AppColors.textSecondary,
+                  ),
                   onSelected: (selected) {
                     setState(() => _selectedPriority = selected ? 'low' : null);
                     _applyFilters();
@@ -520,7 +723,16 @@ class _TasksPageState extends State<TasksPage> {
                   const SizedBox(width: 8),
                   InputChip(
                     label: const Text('Project Filter'),
-                    avatar: const Icon(Icons.folder_outlined, size: 16),
+                    avatar: const Icon(
+                      Icons.folder_outlined,
+                      size: 15,
+                      color: AppColors.primary,
+                    ),
+                    backgroundColor: AppColors.cardPurple,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    side: BorderSide.none,
                     onDeleted: () {
                       setState(() => _selectedProjectId = null);
                       _applyFilters();
@@ -535,13 +747,13 @@ class _TasksPageState extends State<TasksPage> {
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 16.0,
-              vertical: 2.0,
+              vertical: 4.0,
             ),
             child: Row(
               children: [
                 InkWell(
                   onTap: _showSortBottomSheet,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4.0,
@@ -551,7 +763,7 @@ class _TasksPageState extends State<TasksPage> {
                       children: [
                         Icon(
                           _selectedSort.icon,
-                          size: 14,
+                          size: 13,
                           color: AppColors.textSecondary,
                         ),
                         const SizedBox(width: 4),
@@ -560,7 +772,7 @@ class _TasksPageState extends State<TasksPage> {
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -588,61 +800,110 @@ class _TasksPageState extends State<TasksPage> {
               },
               builder: (context, state) {
                 if (state is TasksLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
                 }
 
                 if (state is TasksEmpty) {
                   return RefreshIndicator(
                     onRefresh: () async => _applyFilters(),
+                    color: AppColors.primary,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.45,
                           child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _hasActiveFilters
-                                      ? Icons.filter_list_off_rounded
-                                      : Icons.check_circle_outline_rounded,
-                                  size: 64,
-                                  color: Colors.grey.shade400,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  _hasActiveFilters
-                                      ? 'No tasks match current filters'
-                                      : 'No tasks found',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _hasActiveFilters
-                                      ? 'Try adjusting your search or filters'
-                                      : 'Tap the button below to add your first task',
-                                  style: TextStyle(color: Colors.grey.shade600),
-                                ),
-                                const SizedBox(height: 20),
-                                if (_hasActiveFilters)
-                                  OutlinedButton.icon(
-                                    onPressed: _clearAllFilters,
-                                    icon: const Icon(
-                                      Icons.filter_alt_off_rounded,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32.0,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 80,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.badgePurple,
+                                      shape: BoxShape.circle,
                                     ),
-                                    label: const Text('Clear Filters'),
-                                  )
-                                else
-                                  ElevatedButton.icon(
-                                    onPressed: _openCreateDialog,
-                                    icon: const Icon(Icons.add_rounded),
-                                    label: const Text('Create Task'),
+                                    child: Icon(
+                                      _hasActiveFilters
+                                          ? Icons.filter_list_off_rounded
+                                          : Icons.task_alt_rounded,
+                                      size: 40,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
-                              ],
+                                  const SizedBox(height: 18),
+                                  Text(
+                                    _hasActiveFilters
+                                        ? 'No matching tasks found'
+                                        : 'No tasks found',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _hasActiveFilters
+                                        ? 'Try clearing or modifying your filter criteria'
+                                        : 'Organize your day by creating your first task',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 22),
+                                  if (_hasActiveFilters)
+                                    OutlinedButton.icon(
+                                      onPressed: _clearAllFilters,
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: AppColors.primary,
+                                        side: const BorderSide(
+                                          color: AppColors.primary,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.filter_alt_off_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Clear Filters'),
+                                    )
+                                  else
+                                    ElevatedButton.icon(
+                                      onPressed: _openCreateDialog,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24,
+                                          vertical: 12,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.add_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Create Task'),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -655,6 +916,7 @@ class _TasksPageState extends State<TasksPage> {
                   final tasks = state.tasks;
                   return RefreshIndicator(
                     onRefresh: () async => _applyFilters(),
+                    color: AppColors.primary,
                     child: ListView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.only(top: 4, bottom: 88),
@@ -669,6 +931,7 @@ class _TasksPageState extends State<TasksPage> {
                                 height: 24,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -701,6 +964,44 @@ class _TasksPageState extends State<TasksPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStatusTab({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : Colors.grey.shade200,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }
