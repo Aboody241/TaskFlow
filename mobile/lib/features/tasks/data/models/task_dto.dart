@@ -40,9 +40,10 @@ class TaskDto {
           ? DateTime.tryParse(json['due_date'].toString())
           : null,
       isOverdue: json['is_overdue'] as bool? ?? false,
-      project:
-          json['project'] != null && json['project'] is Map<String, dynamic>
-          ? ProjectDto.fromJson(json['project'] as Map<String, dynamic>)
+      project: json['project'] != null && json['project'] is Map
+          ? ProjectDto.fromJson(
+              Map<String, dynamic>.from(json['project'] as Map),
+            )
           : null,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'].toString())
@@ -65,7 +66,23 @@ class TaskDto {
     };
   }
 
-  TaskEntity toEntity() {
+  Map<String, dynamic> toCacheJson() {
+    return {
+      'id': id,
+      'project_id': projectId,
+      'title': title,
+      'description': description,
+      'status': status,
+      'priority': priority,
+      'due_date': dueDate?.toIso8601String(),
+      'is_overdue': isOverdue,
+      'project': project?.toCacheJson(),
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
+  }
+
+  TaskEntity toEntity({bool isFromCache = false}) {
     return TaskEntity(
       id: id,
       projectId: projectId,
@@ -75,9 +92,10 @@ class TaskDto {
       priority: TaskPriority.fromString(priority),
       dueDate: dueDate,
       isOverdue: isOverdue,
-      project: project?.toEntity(),
+      project: project?.toEntity(isFromCache: isFromCache),
       createdAt: createdAt,
       updatedAt: updatedAt,
+      isFromCache: isFromCache,
     );
   }
 }

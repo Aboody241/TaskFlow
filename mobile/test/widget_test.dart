@@ -71,6 +71,15 @@ void main() {
         priority: any(named: 'priority'),
         projectId: any(named: 'projectId'),
         search: any(named: 'search'),
+        overdue: any(named: 'overdue'),
+        sort: any(named: 'sort'),
+        direction: any(named: 'direction'),
+        clearStatus: any(named: 'clearStatus'),
+        clearPriority: any(named: 'clearPriority'),
+        clearProjectId: any(named: 'clearProjectId'),
+        clearSearch: any(named: 'clearSearch'),
+        clearOverdue: any(named: 'clearOverdue'),
+        clearSort: any(named: 'clearSort'),
       ),
     ).thenAnswer((_) async {});
 
@@ -190,18 +199,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomAppBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Home'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Profile'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Projects'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Tasks'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Hello!'), findsOneWidget);
     expect(find.text("Your today's task\nalmost done!"), findsOneWidget);
 
-    // Navigate to Projects tab
-    await tester.tap(find.text('Projects'));
-    await tester.pumpAndSettle();
-    expect(find.text('No projects yet'), findsOneWidget);
-
-    // Navigate to Tasks tab
-    await tester.tap(find.text('Tasks'));
+    // Navigate to Tasks from Home hero button and return
+    await tester.tap(find.text('View Task'));
     await tester.pumpAndSettle();
     expect(find.text('No tasks found'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Hello!'), findsOneWidget);
 
     // Navigate to Profile tab
     await tester.tap(find.text('Profile'));

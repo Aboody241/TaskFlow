@@ -48,7 +48,7 @@ class DashboardHeroCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 ElevatedButton(
-                  onPressed: () => context.go(AppRoutes.tasks),
+                  onPressed: () => context.push(AppRoutes.tasks),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFECE7FE),
                     foregroundColor: const Color(0xFF5338E8),

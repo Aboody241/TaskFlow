@@ -1,4 +1,5 @@
 import 'package:mobile/core/errors/exceptions.dart';
+import 'package:mobile/core/storage/local_cache_service.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/core/utils/app_logger.dart';
 import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -9,10 +10,12 @@ class AuthRepositoryImpl implements AuthRepository {
   const AuthRepositoryImpl({
     required this.remoteDataSource,
     required this.tokenStorage,
+    this.localCacheService,
   });
 
   final AuthRemoteDataSource remoteDataSource;
   final TokenStorage tokenStorage;
+  final LocalCacheService? localCacheService;
 
   @override
   Future<UserEntity> login({
@@ -65,6 +68,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } finally {
       await tokenStorage.deleteToken();
+      await localCacheService?.clearAll();
     }
   }
 

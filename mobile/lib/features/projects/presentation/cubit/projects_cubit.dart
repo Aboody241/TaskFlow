@@ -15,7 +15,8 @@ class ProjectsCubit extends Cubit<ProjectsState> {
       if (projects.isEmpty) {
         emit(const ProjectsEmpty());
       } else {
-        emit(ProjectsLoaded(projects));
+        final isFromCache = projects.any((p) => p.isFromCache);
+        emit(ProjectsLoaded(projects, isFromCache: isFromCache));
       }
     } on AppException catch (e) {
       emit(ProjectsError(e.message));

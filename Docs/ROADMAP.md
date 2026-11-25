@@ -51,7 +51,7 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 4 — Search, dashboard, profile, and settings
 
-- [ ] Add combined task search, filtering, sorting, pagination, and overdue handling.
+- [x] Add combined task search, filtering, sorting, pagination, and overdue handling.
 - [x] Build the dashboard using the backend dashboard response and bounded upcoming tasks.
 - [x] Add profile display/edit and password-change flows supported by the contract.
 - [x] Add light/dark theme switching and persist only non-sensitive preferences.
@@ -60,21 +60,21 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 5 — Limited offline read-only support
 
-- [ ] Define the minimum read-only cache for recently loaded projects, tasks, and dashboard data.
-- [ ] Show cached data clearly when the network is unavailable.
-- [ ] Keep all writes online; do not add an implicit sync queue.
-- [ ] Invalidate or re-scope cached data on refresh, logout, and account changes.
-- [ ] Test recovery when connectivity returns.
+- [x] Define the minimum read-only cache for recently loaded projects, tasks, and dashboard data.
+- [x] Show cached data clearly when the network is unavailable.
+- [x] Keep all writes online; do not add an implicit sync queue.
+- [x] Invalidate or re-scope cached data on refresh, logout, and account changes.
+- [x] Test recovery when connectivity returns.
 
 **Exit criteria:** Previously loaded read-only data remains useful offline without creating stale writes or leaking data between accounts.
 
 ## Phase 6 — Verification and hardening
 
-- [ ] Add unit tests for models, repositories, error mapping, cache policy, and Cubit/Bloc transitions.
-- [ ] Add widget tests for loading, success, empty, validation, retry, and offline states.
-- [ ] Add integration tests for authentication, task/project journeys, redirects, and offline recovery.
-- [ ] Verify secure logging, token handling, accessibility, responsive layouts, and performance on Android and iOS.
-- [ ] Test contract edge cases: pagination, validation errors, unauthorized responses, empty collections, and null due dates.
+- [x] Add unit tests for models, repositories, error mapping, cache policy, and Cubit/Bloc transitions.
+- [x] Add widget tests for loading, success, empty, validation, retry, and offline states.
+- [x] Add integration tests for authentication, task/project journeys, redirects, and offline recovery.
+- [x] Verify secure logging, token handling, accessibility, responsive layouts, and performance on Android and iOS.
+- [x] Test contract edge cases: pagination, validation errors, unauthorized responses, empty collections, and null due dates.
 
 **Exit criteria:** Required tests pass, critical journeys are covered, and no high-severity security or contract issue remains.
 

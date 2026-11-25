@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:mobile/features/dashboard/presentation/widgets/dashboard_hero_card.dart';
@@ -93,6 +94,11 @@ class _DashboardPageState extends State<DashboardPage> {
                     vertical: 16.0,
                   ),
                   children: [
+                    if (state.isFromCache)
+                      const OfflineBanner(
+                        message:
+                            'Offline Mode — Showing cached summary (Read-only)',
+                      ),
                     // Header Bar (Avatar, Greeting, Bell)
                     const HomeHeader(),
                     const SizedBox(height: 22),

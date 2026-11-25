@@ -11,6 +11,7 @@ class ProjectEntity extends Equatable {
     this.completionPercentage = 0.0,
     this.createdAt,
     this.updatedAt,
+    this.isFromCache = false,
   });
 
   final String id;
@@ -21,6 +22,31 @@ class ProjectEntity extends Equatable {
   final double completionPercentage;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final bool isFromCache;
+
+  ProjectEntity copyWith({
+    String? id,
+    String? name,
+    String? description,
+    int? tasksCount,
+    int? completedTasksCount,
+    double? completionPercentage,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    bool? isFromCache,
+  }) {
+    return ProjectEntity(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      tasksCount: tasksCount ?? this.tasksCount,
+      completedTasksCount: completedTasksCount ?? this.completedTasksCount,
+      completionPercentage: completionPercentage ?? this.completionPercentage,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isFromCache: isFromCache ?? this.isFromCache,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -32,5 +58,6 @@ class ProjectEntity extends Equatable {
     completionPercentage,
     createdAt,
     updatedAt,
+    isFromCache,
   ];
 }

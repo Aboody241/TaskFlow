@@ -5,21 +5,27 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/config/app_config.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/routing/app_router.dart';
+import 'package:mobile/core/storage/local_cache_service.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/core/theme/theme_cubit.dart';
+import 'package:mobile/core/utils/app_logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mobile/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:mobile/features/dashboard/data/datasources/dashboard_local_data_source.dart';
 import 'package:mobile/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:mobile/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:mobile/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:mobile/features/projects/data/datasources/project_local_data_source.dart';
 import 'package:mobile/features/projects/data/datasources/project_remote_data_source.dart';
 import 'package:mobile/features/projects/data/repositories/project_repository_impl.dart';
 import 'package:mobile/features/projects/domain/repositories/project_repository.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
+import 'package:mobile/features/tasks/data/datasources/task_local_data_source.dart';
 import 'package:mobile/features/tasks/data/datasources/task_remote_data_source.dart';
 import 'package:mobile/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:mobile/features/tasks/domain/repositories/task_repository.dart';
@@ -30,6 +36,20 @@ void main() async {
 
   final config = AppConfig.fromEnvironment();
   final tokenStorage = SecureTokenStorage();
+
+  SharedPreferences? prefs;
+  try {
+    prefs = await SharedPreferences.getInstance();
+  } catch (e, st) {
+    AppLogger.warning(
+      'Failed to initialize SharedPreferences in main: $e',
+      error: e,
+      stackTrace: st,
+    );
+  }
+  final localCacheService = SharedPreferencesLocalCacheService(
+    preferences: prefs,
+  );
   final apiClient = ApiClient(config: config, tokenStorage: tokenStorage);
 
   // Auth setup
@@ -37,6 +57,7 @@ void main() async {
   final authRepository = AuthRepositoryImpl(
     remoteDataSource: authRemoteDataSource,
     tokenStorage: tokenStorage,
+    localCacheService: localCacheService,
   );
   final authCubit = AuthCubit(repository: authRepository);
 
@@ -44,15 +65,23 @@ void main() async {
   final projectRemoteDataSource = ProjectRemoteDataSourceImpl(
     client: apiClient,
   );
+  final projectLocalDataSource = ProjectLocalDataSourceImpl(
+    cacheService: localCacheService,
+  );
   final projectRepository = ProjectRepositoryImpl(
     remoteDataSource: projectRemoteDataSource,
+    localDataSource: projectLocalDataSource,
   );
   final projectsCubit = ProjectsCubit(repository: projectRepository);
 
   // Tasks setup
   final taskRemoteDataSource = TaskRemoteDataSourceImpl(client: apiClient);
+  final taskLocalDataSource = TaskLocalDataSourceImpl(
+    cacheService: localCacheService,
+  );
   final taskRepository = TaskRepositoryImpl(
     remoteDataSource: taskRemoteDataSource,
+    localDataSource: taskLocalDataSource,
   );
   final tasksCubit = TasksCubit(repository: taskRepository);
 
@@ -60,8 +89,12 @@ void main() async {
   final dashboardRemoteDataSource = DashboardRemoteDataSourceImpl(
     client: apiClient,
   );
+  final dashboardLocalDataSource = DashboardLocalDataSourceImpl(
+    cacheService: localCacheService,
+  );
   final dashboardRepository = DashboardRepositoryImpl(
     remoteDataSource: dashboardRemoteDataSource,
+    localDataSource: dashboardLocalDataSource,
   );
   final dashboardCubit = DashboardCubit(
     dashboardRepository: dashboardRepository,

@@ -48,7 +48,20 @@ class ProjectDto {
     };
   }
 
-  ProjectEntity toEntity() {
+  Map<String, dynamic> toCacheJson() {
+    return {
+      'id': id,
+      'name': name,
+      'description': description,
+      'tasks_count': tasksCount,
+      'completed_tasks_count': completedTasksCount,
+      'completion_percentage': completionPercentage,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
+  }
+
+  ProjectEntity toEntity({bool isFromCache = false}) {
     return ProjectEntity(
       id: id,
       name: name,
@@ -58,6 +71,7 @@ class ProjectDto {
       completionPercentage: completionPercentage,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      isFromCache: isFromCache,
     );
   }
 }

@@ -21,13 +21,15 @@ class DashboardLoaded extends DashboardState {
   const DashboardLoaded({
     required this.dashboard,
     this.inProgressTasks = const [],
+    this.isFromCache = false,
   });
 
   final DashboardEntity dashboard;
   final List<TaskEntity> inProgressTasks;
+  final bool isFromCache;
 
   @override
-  List<Object?> get props => [dashboard, inProgressTasks];
+  List<Object?> get props => [dashboard, inProgressTasks, isFromCache];
 }
 
 class DashboardError extends DashboardState {

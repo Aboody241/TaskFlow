@@ -36,8 +36,15 @@ class DashboardCubit extends Cubit<DashboardState> {
             .toList();
       }
 
+      final isFromCache =
+          dashboard.isFromCache || inProgressTasks.any((t) => t.isFromCache);
+
       emit(
-        DashboardLoaded(dashboard: dashboard, inProgressTasks: inProgressTasks),
+        DashboardLoaded(
+          dashboard: dashboard,
+          inProgressTasks: inProgressTasks,
+          isFromCache: isFromCache,
+        ),
       );
     } on NetworkException catch (e) {
       emit(DashboardError(e.message));

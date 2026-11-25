@@ -228,24 +228,12 @@ class MainShellPage extends StatelessWidget {
                 isSelected: currentIndex == 0,
                 onTap: () => _onDestinationSelected(0),
               ),
-              _NavIcon(
-                icon: Icons.folder_outlined,
-                label: 'Projects',
-                isSelected: currentIndex == 1,
-                onTap: () => _onDestinationSelected(1),
-              ),
               const SizedBox(width: 48), // Space for centered FAB
-              _NavIcon(
-                icon: Icons.check_circle_outline_rounded,
-                label: 'Tasks',
-                isSelected: currentIndex == 2,
-                onTap: () => _onDestinationSelected(2),
-              ),
               _NavIcon(
                 icon: Icons.person_outline_rounded,
                 label: 'Profile',
-                isSelected: currentIndex == 3,
-                onTap: () => _onDestinationSelected(3),
+                isSelected: currentIndex == 1,
+                onTap: () => _onDestinationSelected(1),
               ),
             ],
           ),
