@@ -199,18 +199,45 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomAppBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Home'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Profile'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Projects'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(BottomAppBar),
+        matching: find.text('Tasks'),
+      ),
+      findsNothing,
+    );
     expect(find.text('Hello!'), findsOneWidget);
     expect(find.text("Your today's task\nalmost done!"), findsOneWidget);
 
-    // Navigate to Projects tab
-    await tester.tap(find.text('Projects'));
-    await tester.pumpAndSettle();
-    expect(find.text('No projects yet'), findsOneWidget);
-
-    // Navigate to Tasks tab
-    await tester.tap(find.text('Tasks'));
+    // Navigate to Tasks from Home hero button and return
+    await tester.tap(find.text('View Task'));
     await tester.pumpAndSettle();
     expect(find.text('No tasks found'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Hello!'), findsOneWidget);
 
     // Navigate to Profile tab
     await tester.tap(find.text('Profile'));

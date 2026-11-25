@@ -127,7 +127,7 @@ class TaskGroupsSection extends StatelessWidget {
 
               return InkWell(
                 onTap: () =>
-                    context.go('${AppRoutes.tasks}?projectId=${project.id}'),
+                    context.push('${AppRoutes.tasks}?projectId=${project.id}'),
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
                   padding: const EdgeInsets.symmetric(

@@ -121,26 +121,6 @@ GoRouter createAppRouter({
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.projects,
-                name: 'projects',
-                builder: (context, state) => const ProjectsPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoutes.tasks,
-                name: 'tasks',
-                builder: (context, state) => TasksPage(
-                  initialProjectId: state.uri.queryParameters['projectId'],
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: AppRoutes.profile,
                 name: 'profile',
                 builder: (context, state) => const ProfilePage(),
@@ -148,6 +128,19 @@ GoRouter createAppRouter({
             ],
           ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.projects,
+        name: 'projects',
+        builder: (context, state) => const ProjectsPage(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.tasks,
+        name: 'tasks',
+        builder: (context, state) =>
+            TasksPage(initialProjectId: state.uri.queryParameters['projectId']),
       ),
     ],
   );

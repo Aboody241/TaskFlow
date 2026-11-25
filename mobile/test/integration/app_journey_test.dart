@@ -169,24 +169,37 @@ void main() {
         await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
         await tester.pumpAndSettle();
 
-        // 3. Arrived at Dashboard
+        // 3. Arrived at Dashboard (Projects & Tasks are on Home, not navbar)
         expect(find.text('Hello!'), findsOneWidget);
         expect(find.text('Ada Lovelace'), findsOneWidget);
         expect(find.text("Your today's task\nalmost done!"), findsOneWidget);
-
-        // 4. Tab Navigation: Projects
-        await tester.tap(find.text('Projects'));
-        await tester.pumpAndSettle();
         expect(find.text('Compiler Engine'), findsOneWidget);
-        expect(find.text('Analytical Engine software'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(BottomAppBar),
+            matching: find.text('Projects'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(BottomAppBar),
+            matching: find.text('Tasks'),
+          ),
+          findsNothing,
+        );
 
-        // 5. Tab Navigation: Tasks
-        await tester.tap(find.text('Tasks'));
+        // 4. Navigate to Tasks from Home -> back to Home
+        await tester.tap(find.text('View Task'));
         await tester.pumpAndSettle();
         expect(find.text('Write First Algorithm'), findsOneWidget);
         expect(find.text('All Tasks'), findsOneWidget);
 
-        // 6. Tab Navigation: Profile
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Hello!'), findsOneWidget);
+
+        // 5. Tab Navigation: Profile
         await tester.tap(find.text('Profile'));
         await tester.pumpAndSettle();
         expect(find.text('Ada Lovelace'), findsOneWidget);

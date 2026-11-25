@@ -118,7 +118,7 @@ class InProgressSection extends StatelessWidget {
                 final accentColor = _accentColors[index % _accentColors.length];
 
                 return InkWell(
-                  onTap: () => context.go(AppRoutes.tasks),
+                  onTap: () => context.push(AppRoutes.tasks),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     width: 220,
