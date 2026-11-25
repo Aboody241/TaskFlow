@@ -80,10 +80,10 @@ Build the Flutter Android/iOS client in small vertical slices against the existi
 
 ## Phase 7 — Release readiness
 
-- [ ] Configure production environments without embedding secrets in the app.
+- [x] Configure production environments without embedding secrets in the app.
 - [ ] Verify release builds, app icons, signing configuration, and privacy disclosures.
-- [ ] Run the full quality gate on release candidates.
-- [ ] Prepare a short known-limitations and rollback checklist.
+- [x] Run the full quality gate on release candidates.
+- [x] Prepare a short known-limitations and rollback checklist.
 
 **Exit criteria:** A release candidate builds reproducibly, communicates its limitations, and meets the PRD definition of done.
 
