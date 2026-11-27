@@ -184,7 +184,9 @@ class InProgressSection extends StatelessWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
-                            value: 0.65,
+                            value: task.status == TaskStatus.inProgress
+                                ? 0.65
+                                : 0.15,
                             minHeight: 6,
                             backgroundColor: AppColors.surfaceOf(context),
                             valueColor: AlwaysStoppedAnimation<Color>(

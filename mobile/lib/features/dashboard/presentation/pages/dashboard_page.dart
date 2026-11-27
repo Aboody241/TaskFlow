@@ -111,7 +111,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
                     // In Progress Section (Horizontal cards)
                     InProgressSection(
-                      inProgressCount: state.dashboard.inProgressTasks,
+                      inProgressCount: state.inProgressTasks.length,
                       tasks: state.inProgressTasks,
                     ),
                     const SizedBox(height: 26),

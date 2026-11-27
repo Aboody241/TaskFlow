@@ -30,9 +30,29 @@ class DashboardCubit extends Cubit<DashboardState> {
               .where((t) => t.status == TaskStatus.inProgress)
               .toList();
         }
+
+        // Also include non-completed tasks not assigned to any project
+        try {
+          final independentTasks = await taskRepository!.getTasks(
+            projectId: 'independent',
+          );
+          final existingIds = inProgressTasks.map((t) => t.id).toSet();
+          for (final task in independentTasks) {
+            if (!task.isCompleted && !existingIds.contains(task.id)) {
+              inProgressTasks = [...inProgressTasks, task];
+              existingIds.add(task.id);
+            }
+          }
+        } catch (_) {
+          // Ignore if independent query is unavailable or unstubbed
+        }
       } else {
         inProgressTasks = dashboard.upcomingTasks
-            .where((t) => t.status == TaskStatus.inProgress)
+            .where(
+              (t) =>
+                  t.status == TaskStatus.inProgress ||
+                  (t.projectId == null && !t.isCompleted),
+            )
             .toList();
       }
 

@@ -90,5 +90,54 @@ void main() {
         const DashboardError('No internet connection'),
       ],
     );
+
+    blocTest<DashboardCubit, DashboardState>(
+      'includes non-completed unassigned tasks in inProgressTasks without duplicates',
+      build: () {
+        const unassignedTodo = TaskEntity(
+          id: 't-2',
+          title: 'General unassigned task',
+          status: TaskStatus.todo,
+          projectId: null,
+        );
+        const unassignedDone = TaskEntity(
+          id: 't-3',
+          title: 'Completed unassigned task',
+          status: TaskStatus.completed,
+          projectId: null,
+        );
+
+        when(
+          () => mockDashboardRepository.getDashboard(),
+        ).thenAnswer((_) async => testEntity);
+        when(
+          () => mockTaskRepository.getTasks(status: 'in_progress'),
+        ).thenAnswer((_) async => [testTask]);
+        when(
+          () => mockTaskRepository.getTasks(projectId: 'independent'),
+        ).thenAnswer((_) async => [testTask, unassignedTodo, unassignedDone]);
+
+        return DashboardCubit(
+          dashboardRepository: mockDashboardRepository,
+          taskRepository: mockTaskRepository,
+        );
+      },
+      act: (cubit) => cubit.loadDashboard(),
+      expect: () => [
+        const DashboardLoading(),
+        const DashboardLoaded(
+          dashboard: testEntity,
+          inProgressTasks: [
+            testTask,
+            TaskEntity(
+              id: 't-2',
+              title: 'General unassigned task',
+              status: TaskStatus.todo,
+              projectId: null,
+            ),
+          ],
+        ),
+      ],
+    );
   });
 }
