@@ -45,11 +45,12 @@ void main() {
         expect(minimal.email, '');
 
         final json = dto.toJson();
-        expect(json, {
-          'id': 'uuid-5678',
-          'name': 'Sarah',
-          'email': 'sarah@example.com',
-        });
+        expect(json['id'], 'uuid-5678');
+        expect(json['name'], 'Sarah');
+        expect(json['email'], 'sarah@example.com');
+        // first_name/last_name are included in the payload
+        expect(json.containsKey('first_name'), isTrue);
+        expect(json.containsKey('last_name'), isTrue);
       },
     );
 

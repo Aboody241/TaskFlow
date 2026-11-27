@@ -32,6 +32,8 @@ void main() {
 
   const testUserDto = UserDto(
     id: 'user-1',
+    firstName: 'Abdullah',
+    lastName: '',
     name: 'Abdullah',
     email: 'user@example.com',
   );
@@ -66,7 +68,8 @@ void main() {
     test('register saves token and returns UserEntity', () async {
       when(
         () => mockRemoteDataSource.register(
-          name: 'Abdullah',
+          firstName: 'Abdullah',
+          lastName: '',
           email: 'user@example.com',
           password: 'password123',
           passwordConfirmation: 'password123',
@@ -78,7 +81,8 @@ void main() {
       ).thenAnswer((_) async {});
 
       final result = await repository.register(
-        name: 'Abdullah',
+        firstName: 'Abdullah',
+        lastName: '',
         email: 'user@example.com',
         password: 'password123',
         passwordConfirmation: 'password123',
@@ -120,6 +124,8 @@ void main() {
       () async {
         const updatedDto = UserDto(
           id: 'user-1',
+          firstName: 'Updated',
+          lastName: 'Name',
           name: 'Updated Name',
           email: 'user@example.com',
         );

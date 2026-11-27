@@ -34,13 +34,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserEntity> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
     required String passwordConfirmation,
   }) async {
     final response = await remoteDataSource.register(
-      name: name,
+      firstName: firstName,
+      lastName: lastName,
       email: email,
       password: password,
       passwordConfirmation: passwordConfirmation,

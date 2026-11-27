@@ -47,7 +47,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Register a new account.
   Future<void> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
     required String passwordConfirmation,
@@ -55,7 +56,8 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
     try {
       final user = await repository.register(
-        name: name,
+        firstName: firstName,
+        lastName: lastName,
         email: email,
         password: password,
         passwordConfirmation: passwordConfirmation,

@@ -37,6 +37,8 @@ void main() {
       const Authenticated(
         UserEntity(
           id: 'u-1',
+          firstName: 'Livia',
+          lastName: 'Vaccaro',
           name: 'Livia Vaccaro',
           email: 'livia@example.com',
         ),

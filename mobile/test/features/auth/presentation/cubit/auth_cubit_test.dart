@@ -18,6 +18,8 @@ void main() {
 
   const testUser = UserEntity(
     id: 'user-1',
+    firstName: 'Abdullah',
+    lastName: '',
     name: 'Abdullah',
     email: 'user@example.com',
   );
@@ -119,7 +121,8 @@ void main() {
       build: () {
         when(
           () => mockRepository.register(
-            name: 'Abdullah',
+            firstName: 'Abdullah',
+            lastName: '',
             email: 'user@example.com',
             password: 'password123',
             passwordConfirmation: 'password123',
@@ -128,7 +131,8 @@ void main() {
         return AuthCubit(repository: mockRepository);
       },
       act: (cubit) => cubit.register(
-        name: 'Abdullah',
+        firstName: 'Abdullah',
+        lastName: '',
         email: 'user@example.com',
         password: 'password123',
         passwordConfirmation: 'password123',

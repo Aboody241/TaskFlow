@@ -15,7 +15,8 @@ class AuthTest extends TestCase
     public function test_user_can_register_with_valid_data(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
-            'name' => 'Abdullah',
+            'first_name' => 'Abdullah',
+            'last_name' => 'Ali',
             'email' => 'abdullah@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -28,14 +29,16 @@ class AuthTest extends TestCase
             ])
             ->assertJsonStructure([
                 'data' => [
-                    'user' => ['id', 'name', 'email'],
+                    'user' => ['id', 'first_name', 'last_name', 'name', 'email'],
                     'token',
                 ],
             ]);
 
         $this->assertDatabaseHas('users', [
             'email' => 'abdullah@example.com',
-            'name' => 'Abdullah',
+            'first_name' => 'Abdullah',
+            'last_name' => 'Ali',
+            'name' => 'Abdullah Ali',
         ]);
     }
 
@@ -44,7 +47,8 @@ class AuthTest extends TestCase
         User::factory()->create(['email' => 'abdullah@example.com']);
 
         $response = $this->postJson('/api/v1/auth/register', [
-            'name' => 'Another User',
+            'first_name' => 'Another',
+            'last_name' => 'User',
             'email' => 'abdullah@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -61,7 +65,8 @@ class AuthTest extends TestCase
     public function test_invalid_registration_fields_return_422(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
-            'name' => '',
+            'first_name' => '',
+            'last_name' => '',
             'email' => 'not-an-email',
             'password' => 'short',
             'password_confirmation' => 'mismatch',
@@ -71,7 +76,7 @@ class AuthTest extends TestCase
             ->assertJson([
                 'success' => false,
             ])
-            ->assertJsonValidationErrors(['name', 'email', 'password']);
+            ->assertJsonValidationErrors(['first_name', 'last_name', 'email', 'password']);
     }
 
     public function test_user_can_login_with_correct_credentials(): void

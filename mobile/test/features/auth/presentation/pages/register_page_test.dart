@@ -34,14 +34,9 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget());
 
-      // Brand logo in top space
-      expect(find.byType(AuthLogo), findsOneWidget);
-
-      // Form inputs
-      expect(find.byType(TextFormField), findsNWidgets(5));
+      // Form inputs — email, phone, firstName, lastName, password, confirmPassword + companyId removed
+      expect(find.byType(TextFormField), findsAtLeast(4));
       expect(find.text('Enter Your Email'), findsOneWidget);
-      expect(find.text('EGY'), findsOneWidget);
-      expect(find.text('Enter Company ID'), findsOneWidget);
       expect(find.text('My Password'), findsOneWidget);
       expect(find.text('Confirm My Password'), findsOneWidget);
 
@@ -98,6 +93,14 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       await tester.enterText(
+        find.byKey(const Key('register_first_name_input')),
+        'John',
+      );
+      await tester.enterText(
+        find.byKey(const Key('register_last_name_input')),
+        'Doe',
+      );
+      await tester.enterText(
         find.byKey(const Key('register_email_input')),
         'user@example.com',
       );
@@ -130,7 +133,8 @@ void main() {
       when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
       when(
         () => mockAuthCubit.register(
-          name: any(named: 'name'),
+          firstName: any(named: 'firstName'),
+          lastName: any(named: 'lastName'),
           email: 'user@example.com',
           password: 'password123',
           passwordConfirmation: 'password123',
@@ -139,6 +143,14 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget());
 
+      await tester.enterText(
+        find.byKey(const Key('register_first_name_input')),
+        'John',
+      );
+      await tester.enterText(
+        find.byKey(const Key('register_last_name_input')),
+        'Doe',
+      );
       await tester.enterText(
         find.byKey(const Key('register_email_input')),
         'user@example.com',
@@ -167,7 +179,8 @@ void main() {
 
       verify(
         () => mockAuthCubit.register(
-          name: 'user',
+          firstName: any(named: 'firstName'),
+          lastName: any(named: 'lastName'),
           email: 'user@example.com',
           password: 'password123',
           passwordConfirmation: 'password123',

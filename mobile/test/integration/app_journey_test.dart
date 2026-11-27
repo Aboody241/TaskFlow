@@ -39,6 +39,8 @@ void main() {
 
   const testUser = UserEntity(
     id: 'user-42',
+    firstName: 'Ada',
+    lastName: 'Lovelace',
     name: 'Ada Lovelace',
     email: 'ada@example.com',
   );

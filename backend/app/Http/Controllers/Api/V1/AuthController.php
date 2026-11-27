@@ -29,10 +29,15 @@ class AuthController extends Controller
     {
         $validated = $request->validated();
 
+        $firstName = $validated['first_name'];
+        $lastName  = $validated['last_name'];
+
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'first_name' => $firstName,
+            'last_name'  => $lastName,
+            'name'       => trim("$firstName $lastName"),
+            'email'      => $validated['email'],
+            'password'   => Hash::make($validated['password']),
         ]);
 
         $token = $user->createToken('auth-token')->plainTextToken;

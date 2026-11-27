@@ -10,7 +10,8 @@ abstract class AuthRemoteDataSource {
   });
 
   Future<AuthResponseDto> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
     required String passwordConfirmation,
@@ -53,7 +54,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<AuthResponseDto> register({
-    required String name,
+    required String firstName,
+    required String lastName,
     required String email,
     required String password,
     required String passwordConfirmation,
@@ -62,7 +64,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       (dio) => dio.post(
         ApiEndpoints.register,
         data: {
-          'name': name,
+          'first_name': firstName,
+          'last_name': lastName,
           'email': email,
           'password': password,
           'password_confirmation': passwordConfirmation,

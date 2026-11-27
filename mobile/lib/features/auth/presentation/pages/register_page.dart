@@ -20,6 +20,8 @@ class _RegisterPageState extends State<RegisterPage> {
   final _phoneController = TextEditingController();
   final _companyIdController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
   final _passwordConfirmationController = TextEditingController();
 
   bool _obscurePassword = true;
@@ -31,6 +33,8 @@ class _RegisterPageState extends State<RegisterPage> {
     _emailController.dispose();
     _phoneController.dispose();
     _companyIdController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
     _passwordController.dispose();
     _passwordConfirmationController.dispose();
     super.dispose();
@@ -53,14 +57,13 @@ class _RegisterPageState extends State<RegisterPage> {
 
     FocusScope.of(context).unfocus();
 
-    final email = _emailController.text.trim();
-    final derivedName = email.contains('@') && email.split('@').first.isNotEmpty
-        ? email.split('@').first
-        : 'User';
+    final firstName = _firstNameController.text.trim();
+    final lastName = _lastNameController.text.trim();
 
     context.read<AuthCubit>().register(
-      name: derivedName,
-      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      email: _emailController.text.trim(),
       password: _passwordController.text,
       passwordConfirmation: _passwordConfirmationController.text,
     );
@@ -100,8 +103,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Brand logo placed in top space
-                      const Center(child: AuthLogo(height: 180)),
+                      // Header
+                      const AuthHeader(
+                        title: 'Register',
+                        subtitle: 'Create your account and get started!',
+                      ),
+                      const SizedBox(height: 24),
 
                       // Email Field
                       AuthTextField(
@@ -123,6 +130,46 @@ class _RegisterPageState extends State<RegisterPage> {
                           return null;
                         },
                       ),
+
+                      const SizedBox(height: 16),
+
+                      // First & Last Name Row
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: AuthTextField(
+                              inputKey: const Key('register_first_name_input'),
+                              controller: _firstNameController,
+                              label: 'First Name',
+                              hintText: 'First Name',
+                              textInputAction: TextInputAction.next,
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Required';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: AuthTextField(
+                              inputKey: const Key('register_last_name_input'),
+                              controller: _lastNameController,
+                              label: 'Last Name',
+                              hintText: 'Last Name',
+                              textInputAction: TextInputAction.next,
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Required';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 16),
 
                       // Phone Number Field
@@ -130,7 +177,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         inputKey: const Key('register_phone_input'),
                         controller: _phoneController,
                         label: 'Phone Number',
-                        hintText: '+20 0000 0000 0000',
+                        hintText: '+20 123 456 789',
                         keyboardType: TextInputType.phone,
                         textInputAction: TextInputAction.next,
                         prefixIconConstraints: const BoxConstraints(
@@ -139,38 +186,15 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                         prefixIcon: const Padding(
                           padding: EdgeInsets.only(left: 14, right: 8),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'EGY',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF101828),
-                                ),
-                              ),
-                              SizedBox(width: 4),
-                              Icon(
-                                Icons.keyboard_arrow_down,
-                                size: 18,
-                                color: Color(0xFF7A5AF8),
-                              ),
-                              SizedBox(width: 4),
-                            ],
+                          child: Text(
+                            'EGY',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF101828),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Company ID Field
-                      AuthTextField(
-                        inputKey: const Key('register_company_id_input'),
-                        controller: _companyIdController,
-                        label: 'Company ID',
-                        hintText: 'Enter Company ID',
-                        prefixSvgAsset: 'assets/auth/email_icon.svg',
-                        textInputAction: TextInputAction.next,
                       ),
                       const SizedBox(height: 16),
 
@@ -269,7 +293,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           }
                         },
                       ),
-                      const SizedBox(height: 16),
                     ],
                   ),
                 );
