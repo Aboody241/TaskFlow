@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/routing/app_router.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:mobile/features/projects/domain/entities/project_entity.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
 import 'package:mobile/features/projects/presentation/widgets/delete_project_dialog.dart';
 import 'package:mobile/features/projects/presentation/widgets/project_card.dart';
 import 'package:mobile/features/projects/presentation/widgets/project_form_dialog.dart';
+import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 
@@ -33,6 +35,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         description: result['description'],
       );
       if (success && mounted) {
+        _syncRelatedData();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Project created successfully')),
         );
@@ -50,6 +53,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         description: result['description'],
       );
       if (success && mounted) {
+        _syncRelatedData(refreshTasks: true);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Project updated successfully')),
         );
@@ -69,6 +73,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         tasksAction: tasksAction,
       );
       if (success && mounted) {
+        _syncRelatedData(refreshTasks: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -79,6 +84,17 @@ class _ProjectsPageState extends State<ProjectsPage> {
           ),
         );
       }
+    }
+  }
+
+  void _syncRelatedData({bool refreshTasks = false}) {
+    try {
+      context.read<DashboardCubit>().loadDashboard();
+    } catch (_) {}
+    if (refreshTasks) {
+      try {
+        context.read<TasksCubit>().loadTasks();
+      } catch (_) {}
     }
   }
 

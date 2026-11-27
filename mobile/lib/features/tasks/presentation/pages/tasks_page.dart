@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
+import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
@@ -266,7 +267,7 @@ class _TasksPageState extends State<TasksPage> {
         dueDate: result['due_date'] as DateTime?,
       );
       if (success && mounted) {
-        context.read<ProjectsCubit>().loadProjects();
+        _syncRelatedData();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Task created successfully')),
         );
@@ -297,7 +298,7 @@ class _TasksPageState extends State<TasksPage> {
         dueDate: result['due_date'] as DateTime?,
       );
       if (success && mounted) {
-        context.read<ProjectsCubit>().loadProjects();
+        _syncRelatedData();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Task updated successfully')),
         );
@@ -330,11 +331,20 @@ class _TasksPageState extends State<TasksPage> {
     if (confirmed == true && mounted) {
       final success = await context.read<TasksCubit>().deleteTask(task.id);
       if (success && mounted) {
-        context.read<ProjectsCubit>().loadProjects();
+        _syncRelatedData();
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Task deleted')));
       }
+    }
+  }
+
+  void _syncRelatedData() {
+    context.read<ProjectsCubit>().loadProjects();
+    try {
+      context.read<DashboardCubit>().loadDashboard();
+    } catch (_) {
+      // DashboardCubit may not be provided in isolated widget tests.
     }
   }
 
@@ -955,11 +965,13 @@ class _TasksPageState extends State<TasksPage> {
                               final task = tasks[index];
                               return TaskTile(
                                 task: task,
-                                onStatusToggle: () {
-                                  context.read<TasksCubit>().toggleTaskStatus(
-                                    task,
-                                  );
-                                  context.read<ProjectsCubit>().loadProjects();
+                                onStatusToggle: () async {
+                                  await context
+                                      .read<TasksCubit>()
+                                      .toggleTaskStatus(task);
+                                  if (mounted) {
+                                    _syncRelatedData();
+                                  }
                                 },
                                 onTap: () => _openEditDialog(task),
                                 onDelete: () => _confirmDelete(task),
