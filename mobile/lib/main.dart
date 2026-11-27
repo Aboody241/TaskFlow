@@ -7,6 +7,7 @@ import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/core/storage/local_cache_service.dart';
 import 'package:mobile/core/storage/secure_storage_service.dart';
+import 'package:mobile/core/theme/app_motion.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/core/theme/theme_cubit.dart';
 import 'package:mobile/core/utils/app_logger.dart';
@@ -101,12 +102,16 @@ void main() async {
     taskRepository: taskRepository,
   );
 
-  // Restore session if token exists
+  // Determine initial route from local token storage to avoid onboarding flash
+  final hasToken = await authRepository.isAuthenticated();
+
+  // Restore session in the background
   unawaited(authCubit.checkAuthStatus());
 
   final router = createAppRouter(
     authCubit: authCubit,
     authRepository: authRepository,
+    initialLocation: hasToken ? AppRoutes.dashboard : AppRoutes.onboarding,
   );
 
   runApp(
@@ -180,6 +185,8 @@ class TaskFlowApp extends StatelessWidget {
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
               themeMode: themeMode,
+              themeAnimationDuration: AppMotion.themeReveal,
+              themeAnimationCurve: AppMotion.progressCurve,
               routerConfig: router,
             );
           },
