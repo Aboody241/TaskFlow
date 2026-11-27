@@ -23,6 +23,13 @@ class TasksCubit extends Cubit<TasksState> {
   bool _hasReachedMax = false;
   bool _isLoadingMore = false;
   int _loadRequestId = 0;
+  String? _lastCreatedTaskId;
+
+  String? consumeLastCreatedTaskId() {
+    final id = _lastCreatedTaskId;
+    _lastCreatedTaskId = null;
+    return id;
+  }
 
   String? get currentStatus => _currentStatus;
   String? get currentPriority => _currentPriority;
@@ -206,7 +213,7 @@ class TasksCubit extends Cubit<TasksState> {
     DateTime? dueDate,
   }) async {
     try {
-      await repository.createTask(
+      final created = await repository.createTask(
         title: title,
         description: description,
         projectId: projectId,
@@ -214,6 +221,7 @@ class TasksCubit extends Cubit<TasksState> {
         priority: priority,
         dueDate: dueDate,
       );
+      _lastCreatedTaskId = created.id;
       await loadTasks();
       return true;
     } on AppException catch (e) {
@@ -267,10 +275,109 @@ class TasksCubit extends Cubit<TasksState> {
     }
   }
 
+  /// Persists a task status change immediately without triggering a full list
+  /// reload, allowing in-progress completion animations to finish first.
+  Future<bool> saveTaskStatusOnly({
+    required String id,
+    required String status,
+  }) async {
+    try {
+      await repository.updateTaskStatus(id: id, status: status);
+      return true;
+    } on AppException catch (e) {
+      emit(TasksError(e.message));
+      return false;
+    } catch (e) {
+      emit(TasksError('Failed to update task status: ${e.toString()}'));
+      return false;
+    }
+  }
+
+  /// Updates a task's status in place inside [TasksLoaded] without reordering.
+  void applyInPlaceTaskStatus({
+    required String id,
+    required TaskStatus status,
+  }) {
+    final current = state;
+    if (current is! TasksLoaded) return;
+
+    final updated = current.tasks
+        .map((t) => t.id == id ? t.copyWith(status: status) : t)
+        .toList();
+    emit(current.copyWith(tasks: updated));
+  }
+
+  /// Finalizes sorting and status-filter removal after completion animations.
+  void commitPendingTaskOrder() {
+    final current = state;
+    if (current is! TasksLoaded) return;
+
+    var tasks = current.tasks;
+    if (_currentStatus != null) {
+      tasks = tasks.where((t) => t.status.value == _currentStatus).toList();
+    }
+    if (tasks.isEmpty) {
+      emit(
+        TasksEmpty(
+          filterStatus: _currentStatus,
+          filterPriority: _currentPriority,
+          filterProjectId: _currentProjectId,
+          searchQuery: _currentSearch,
+          isOverdue: _currentOverdue,
+          sortBy: _currentSort,
+          sortDirection: _currentDirection,
+          isFromCache: current.isFromCache,
+        ),
+      );
+      return;
+    }
+    emit(current.copyWith(tasks: _sortCompletedLast(tasks)));
+  }
+
+  /// Removes a task immediately in place (used after delete exit animation).
+  void removeTaskLocally(String id) {
+    final current = state;
+    if (current is! TasksLoaded) return;
+
+    final remaining = current.tasks.where((t) => t.id != id).toList();
+    if (remaining.isEmpty) {
+      emit(
+        TasksEmpty(
+          filterStatus: _currentStatus,
+          filterPriority: _currentPriority,
+          filterProjectId: _currentProjectId,
+          searchQuery: _currentSearch,
+          isOverdue: _currentOverdue,
+          sortBy: _currentSort,
+          sortDirection: _currentDirection,
+          isFromCache: current.isFromCache,
+        ),
+      );
+      return;
+    }
+    emit(current.copyWith(tasks: remaining));
+  }
+
   Future<bool> deleteTask(String id) async {
     try {
       await repository.deleteTask(id);
       await loadTasks();
+      return true;
+    } on AppException catch (e) {
+      emit(TasksError(e.message));
+      return false;
+    } catch (e) {
+      emit(TasksError('Failed to delete task: ${e.toString()}'));
+      return false;
+    }
+  }
+
+  /// Deletes a task remotely without emitting [TasksLoading], so the caller
+  /// can run the exit animation and remove the row locally via
+  /// [removeTaskLocally].
+  Future<bool> deleteTaskOnly(String id) async {
+    try {
+      await repository.deleteTask(id);
       return true;
     } on AppException catch (e) {
       emit(TasksError(e.message));

@@ -143,7 +143,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Scroll down to Logout and tap
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Logout'));
       await tester.pumpAndSettle();

@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/errors/exceptions.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_motion.dart';
 import 'package:mobile/core/theme/theme_cubit.dart';
+import 'package:mobile/core/widgets/entrance_motion.dart';
 import 'package:mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_state.dart';
@@ -10,8 +14,45 @@ import 'package:mobile/features/profile/presentation/widgets/profile_card_contai
 import 'package:mobile/features/profile/presentation/widgets/profile_header.dart';
 import 'package:mobile/features/profile/presentation/widgets/profile_menu_item.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _headerEntranceController;
+  bool _headerInitialized = false;
+  double _logoutIconOffsetX = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _headerEntranceController = AnimationController(
+      vsync: this,
+      duration: AppMotion.entrance,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_headerInitialized) return;
+    _headerInitialized = true;
+    if (AppMotion.isReduced(context)) {
+      _headerEntranceController.value = 1.0;
+    } else {
+      _headerEntranceController.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _headerEntranceController.dispose();
+    super.dispose();
+  }
 
   Future<void> _showPersonalDataSheet(
     BuildContext context,
@@ -638,6 +679,14 @@ class ProfilePage extends StatelessWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
+    if (!AppMotion.isReduced(context)) {
+      setState(() => _logoutIconOffsetX = 7.0);
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      if (!mounted) return;
+      setState(() => _logoutIconOffsetX = 0.0);
+    }
+    if (!context.mounted) return;
+
     await showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -646,94 +695,99 @@ class ProfilePage extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.borderOf(sheetCtx),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Container(
-                width: 56,
-                height: 56,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFEE4E2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.logout_rounded,
-                  color: Color(0xFFD92D20),
-                  size: 28,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Log Out',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimaryOf(sheetCtx),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Are you sure you want to log out of TaskFlow?',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondaryOf(sheetCtx),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(sheetCtx).pop(),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        foregroundColor: AppColors.textPrimaryOf(sheetCtx),
-                        side: BorderSide(color: AppColors.borderOf(sheetCtx)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('Cancel'),
-                    ),
+        child: EntranceMotion(
+          duration: AppMotion.fast,
+          initialScale: 0.92,
+          scaleCurve: AppMotion.entranceScaleCurve,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.borderOf(sheetCtx),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(sheetCtx).pop();
-                        context.read<AuthCubit>().logout();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        backgroundColor: const Color(0xFFD92D20),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                ),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEE4E2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: Color(0xFFD92D20),
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Log Out',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimaryOf(sheetCtx),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Are you sure you want to log out of TaskFlow?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondaryOf(sheetCtx),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(sheetCtx).pop(),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          foregroundColor: AppColors.textPrimaryOf(sheetCtx),
+                          side: BorderSide(color: AppColors.borderOf(sheetCtx)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Log Out',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        child: const Text('Cancel'),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-            ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(sheetCtx).pop();
+                          context.read<AuthCubit>().logout();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          backgroundColor: const Color(0xFFD92D20),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          'Log Out',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+              ],
+            ),
           ),
         ),
       ),
@@ -883,93 +937,183 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final canPop = Navigator.of(context).canPop();
+
     return Scaffold(
       body: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, authState) {
           final user = authState is Authenticated ? authState.user : null;
+          final displayName = ProfileHeader.resolveDisplayName(user);
 
-          return ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              // Purple Header with Avatar & Title
-              ProfileHeader(user: user),
-              const SizedBox(height: 20),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          return CustomScrollView(
+            key: const PageStorageKey<String>('profile_scroll'),
+            slivers: [
+              // Collapsing Purple Header with Shrinking Avatar
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: ProfileSliverHeaderDelegate(
+                  displayName: displayName,
+                  topPadding: topPadding,
+                  canPop: canPop,
+                  entranceAnimation: _headerEntranceController,
+                ),
+              ),
+              SliverToBoxAdapter(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ACCOUNT Section
-                    const _SectionTitle('ACCOUNT'),
-                    const SizedBox(height: 8),
-                    ProfileCardContainer(
-                      children: [
-                        ProfileMenuItem(
-                          icon: Icons.person_outline_rounded,
-                          title: 'Personal Data',
-                          onTap: () => _showPersonalDataSheet(context, user),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ProfileMenuItem(
-                          icon: Icons.email_outlined,
-                          title: user?.email ?? 'N/A',
-                          trailing: const SizedBox.shrink(),
-                        ),
-                      ],
-                    ),
+                    ProfileIdentitySection(displayName: displayName),
                     const SizedBox(height: 20),
-
-                    // SETTINGS Section
-                    const _SectionTitle('SETTINGS'),
-                    const SizedBox(height: 8),
-                    ProfileCardContainer(
-                      children: [
-                        ProfileMenuItem(
-                          icon: Icons.lock_reset_rounded,
-                          title: 'Change Password',
-                          onTap: () => _showChangePasswordSheet(context),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        BlocBuilder<ThemeCubit, ThemeMode>(
-                          builder: (context, themeMode) {
-                            final isDark =
-                                themeMode == ThemeMode.dark ||
-                                (themeMode == ThemeMode.system &&
-                                    MediaQuery.of(context).platformBrightness ==
-                                        Brightness.dark);
-
-                            return ProfileMenuItem(
-                              icon: isDark
-                                  ? Icons.dark_mode_rounded
-                                  : Icons.light_mode_rounded,
-                              title: 'Dark Mode',
-                              trailing: Switch.adaptive(
-                                value: isDark,
-                                activeTrackColor: AppColors.primary,
-                                onChanged: (_) {
-                                  context.read<ThemeCubit>().toggleTheme();
-                                },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ACCOUNT Section (550ms + 50ms stagger)
+                          EntranceMotion(
+                            delay: const Duration(milliseconds: 550),
+                            slideOffset: const Offset(0, 14),
+                            child: const _SectionTitle('ACCOUNT'),
+                          ),
+                          const SizedBox(height: 8),
+                          ProfileCardContainer(
+                            children: [
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 600),
+                                slideOffset: const Offset(0, 14),
+                                child: ProfileMenuItem(
+                                  icon: Icons.person_outline_rounded,
+                                  title: 'Personal Data',
+                                  onTap: () =>
+                                      _showPersonalDataSheet(context, user),
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ProfileMenuItem(
-                          icon: Icons.help_outline_rounded,
-                          title: 'FAQ and Help',
-                          onTap: () => _showFAQSheet(context),
-                        ),
-                        const Divider(height: 1, indent: 64),
-                        ProfileMenuItem(
-                          icon: Icons.logout_rounded,
-                          title: 'Logout',
-                          isDestructive: true,
-                          onTap: () => _confirmLogout(context),
-                        ),
-                      ],
+                              const Divider(height: 1, indent: 64),
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 650),
+                                slideOffset: const Offset(0, 14),
+                                child: ProfileMenuItem(
+                                  icon: Icons.email_outlined,
+                                  title: user?.email ?? 'N/A',
+                                  trailing: const SizedBox.shrink(),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+
+                          // SETTINGS Section (continues 50ms stagger)
+                          EntranceMotion(
+                            delay: const Duration(milliseconds: 700),
+                            slideOffset: const Offset(0, 14),
+                            child: const _SectionTitle('SETTINGS'),
+                          ),
+                          const SizedBox(height: 8),
+                          ProfileCardContainer(
+                            children: [
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 750),
+                                slideOffset: const Offset(0, 14),
+                                child: ProfileMenuItem(
+                                  icon: Icons.lock_reset_rounded,
+                                  title: 'Change Password',
+                                  onTap: () =>
+                                      _showChangePasswordSheet(context),
+                                ),
+                              ),
+                              const Divider(height: 1, indent: 64),
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 800),
+                                slideOffset: const Offset(0, 14),
+                                child: BlocBuilder<ThemeCubit, ThemeMode>(
+                                  builder: (context, themeMode) {
+                                    final isDark =
+                                        themeMode == ThemeMode.dark ||
+                                        (themeMode == ThemeMode.system &&
+                                            MediaQuery.of(
+                                                  context,
+                                                ).platformBrightness ==
+                                                Brightness.dark);
+
+                                    return ProfileMenuItem(
+                                      icon: isDark
+                                          ? Icons.dark_mode_rounded
+                                          : Icons.light_mode_rounded,
+                                      leadingIcon: AnimatedSwitcher(
+                                        duration: AppMotion.durationOf(
+                                          context,
+                                          const Duration(milliseconds: 350),
+                                        ),
+                                        switchInCurve:
+                                            AppMotion.entranceScaleCurve,
+                                        switchOutCurve: AppMotion.exitCurve,
+                                        transitionBuilder: (child, animation) =>
+                                            RotationTransition(
+                                              turns: Tween<double>(
+                                                begin: 0.75,
+                                                end: 1.0,
+                                              ).animate(animation),
+                                              child: ScaleTransition(
+                                                scale: animation,
+                                                child: FadeTransition(
+                                                  opacity: animation,
+                                                  child: child,
+                                                ),
+                                              ),
+                                            ),
+                                        child: Icon(
+                                          isDark
+                                              ? Icons.dark_mode_rounded
+                                              : Icons.light_mode_rounded,
+                                          key: ValueKey<bool>(isDark),
+                                          color: AppColors.primary,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      title: 'Dark Mode',
+                                      trailing: Switch.adaptive(
+                                        value: isDark,
+                                        activeTrackColor: AppColors.primary,
+                                        onChanged: (_) {
+                                          context
+                                              .read<ThemeCubit>()
+                                              .toggleTheme();
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const Divider(height: 1, indent: 64),
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 850),
+                                slideOffset: const Offset(0, 14),
+                                child: ProfileMenuItem(
+                                  icon: Icons.help_outline_rounded,
+                                  title: 'FAQ and Help',
+                                  onTap: () => _showFAQSheet(context),
+                                ),
+                              ),
+                              const Divider(height: 1, indent: 64),
+                              EntranceMotion(
+                                delay: const Duration(milliseconds: 900),
+                                slideOffset: const Offset(0, 14),
+                                child: ProfileMenuItem(
+                                  icon: Icons.logout_rounded,
+                                  title: 'Logout',
+                                  iconOffsetX: _logoutIconOffsetX,
+                                  isDestructive: true,
+                                  onTap: () => _confirmLogout(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Extra bottom scroll padding so Logout clears the + FAB.
+                          SizedBox(height: 112 + bottomPadding),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 36),
                   ],
                 ),
               ),

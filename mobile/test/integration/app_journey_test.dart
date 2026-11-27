@@ -207,7 +207,7 @@ void main() {
         expect(find.text('Logout'), findsOneWidget);
 
         // 7. Logout flow with confirmation sheet -> Redirects to Login
-        await tester.drag(find.byType(ListView), const Offset(0, -600));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Logout'));
         await tester.pumpAndSettle();

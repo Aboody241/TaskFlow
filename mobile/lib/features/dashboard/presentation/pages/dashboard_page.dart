@@ -22,9 +22,18 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  DashboardLoaded? _lastLoadedState;
+  double? _lastObservedPercentage;
+  int _celebrationTrigger = 0;
+
   @override
   void initState() {
     super.initState();
+    final current = context.read<DashboardCubit>().state;
+    if (current is DashboardLoaded) {
+      _lastLoadedState = current;
+      _lastObservedPercentage = current.dashboard.completionPercentage;
+    }
     _refreshData();
   }
 
@@ -49,15 +58,31 @@ class _DashboardPageState extends State<DashboardPage> {
         child: RefreshIndicator(
           onRefresh: _refreshData,
           color: AppColors.primary,
-          child: BlocBuilder<DashboardCubit, DashboardState>(
+          child: BlocConsumer<DashboardCubit, DashboardState>(
+            listenWhen: (previous, current) => current is DashboardLoaded,
+            listener: (context, state) {
+              if (state is DashboardLoaded) {
+                final nextPct = state.dashboard.completionPercentage;
+                final prevPct = _lastObservedPercentage;
+                _lastLoadedState = state;
+                _lastObservedPercentage = nextPct;
+
+                // Fire celebration ONLY on a transition from <100% to >=100%,
+                // never on initial load of an already-completed day.
+                if (prevPct != null && prevPct < 100 && nextPct >= 100) {
+                  setState(() => _celebrationTrigger++);
+                }
+              }
+            },
             builder: (context, state) {
-              if (state is DashboardLoading || state is DashboardInitial) {
+              if ((state is DashboardLoading || state is DashboardInitial) &&
+                  _lastLoadedState == null) {
                 return const Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
                 );
               }
 
-              if (state is DashboardError) {
+              if (state is DashboardError && _lastLoadedState == null) {
                 return Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
@@ -94,15 +119,20 @@ class _DashboardPageState extends State<DashboardPage> {
                 );
               }
 
-              if (state is DashboardLoaded) {
+              final loadedState = state is DashboardLoaded
+                  ? state
+                  : _lastLoadedState;
+
+              if (loadedState != null) {
                 return ListView(
+                  key: const PageStorageKey<String>('dashboard_list'),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20.0,
                     vertical: 16.0,
                   ),
                   children: [
-                    if (state.isFromCache)
+                    if (loadedState.isFromCache)
                       const OfflineBanner(
                         message:
                             'Offline Mode — Showing cached summary (Read-only)',
@@ -114,14 +144,15 @@ class _DashboardPageState extends State<DashboardPage> {
                     // Hero Progress Card (Purple Gradient, Percentage gauge, View Task)
                     DashboardHeroCard(
                       completionPercentage:
-                          state.dashboard.completionPercentage,
+                          loadedState.dashboard.completionPercentage,
+                      celebrationTrigger: _celebrationTrigger,
                     ),
                     const SizedBox(height: 26),
 
                     // In Progress Section (Horizontal cards)
                     InProgressSection(
-                      inProgressCount: state.inProgressTasks.length,
-                      tasks: state.inProgressTasks,
+                      inProgressCount: loadedState.inProgressTasks.length,
+                      tasks: loadedState.inProgressTasks,
                       onMarkDone: _markTaskDone,
                     ),
                     const SizedBox(height: 26),
