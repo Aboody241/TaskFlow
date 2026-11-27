@@ -77,7 +77,10 @@ class ProjectCard extends StatelessWidget {
                   project.description!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondaryOf(context),
+                  ),
                 ),
               ],
               const SizedBox(height: 16),
@@ -86,12 +89,15 @@ class ProjectCard extends StatelessWidget {
                   Icon(
                     Icons.check_circle_outline,
                     size: 16,
-                    color: Colors.grey.shade600,
+                    color: AppColors.textSecondaryOf(context),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     '${project.completedTasksCount}/${project.tasksCount} tasks',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondaryOf(context),
+                    ),
                   ),
                   const Spacer(),
                   Text(
@@ -112,7 +118,7 @@ class ProjectCard extends StatelessWidget {
                       ? (project.completedTasksCount / project.tasksCount)
                             .clamp(0.0, 1.0)
                       : 0.0,
-                  backgroundColor: Colors.grey.shade200,
+                  backgroundColor: AppColors.borderOf(context),
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     AppColors.primary,
                   ),

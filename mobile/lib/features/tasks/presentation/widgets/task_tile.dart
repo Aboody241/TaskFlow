@@ -126,7 +126,7 @@ class TaskTile extends StatelessWidget {
                                   : TextDecoration.none,
                               color: task.isCompleted
                                   ? Colors.grey.shade400
-                                  : AppColors.textPrimary,
+                                  : AppColors.textPrimaryOf(context),
                               height: 1.3,
                             ),
                           ),
@@ -139,9 +139,9 @@ class TaskTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: AppColors.textSecondary.withValues(
-                                  alpha: 0.85,
-                                ),
+                                color: AppColors.textSecondaryOf(
+                                  context,
+                                ).withValues(alpha: 0.85),
                                 height: 1.3,
                               ),
                             ),

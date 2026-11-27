@@ -341,7 +341,9 @@ class _TasksPageState extends State<TasksPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FE),
+      backgroundColor: AppColors.isDark(context)
+          ? AppColors.backgroundDark
+          : const Color(0xFFF8F9FE),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -350,10 +352,10 @@ class _TasksPageState extends State<TasksPage> {
           children: [
             Text(
               _selectedProjectId != null ? 'Project Tasks' : 'All Tasks',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimaryOf(context),
               ),
             ),
             BlocBuilder<TasksCubit, TasksState>(
@@ -365,19 +367,19 @@ class _TasksPageState extends State<TasksPage> {
                       .length;
                   return Text(
                     '$total tasks · $completed completed',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.normal,
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSecondaryOf(context),
                     ),
                   );
                 }
-                return const Text(
+                return Text(
                   'Manage and track your tasks',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.normal,
-                    color: AppColors.textSecondary,
+                    color: AppColors.textSecondaryOf(context),
                   ),
                 );
               },
@@ -389,9 +391,9 @@ class _TasksPageState extends State<TasksPage> {
             icon: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surfaceOf(context),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: AppColors.borderOf(context)),
               ),
               child: const Icon(
                 Icons.sort_rounded,
@@ -406,14 +408,14 @@ class _TasksPageState extends State<TasksPage> {
             icon: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surfaceOf(context),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: AppColors.borderOf(context)),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.refresh_rounded,
                 size: 20,
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondaryOf(context),
               ),
             ),
             tooltip: 'Refresh',
@@ -441,9 +443,9 @@ class _TasksPageState extends State<TasksPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surfaceOf(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: AppColors.borderOf(context)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -454,6 +456,7 @@ class _TasksPageState extends State<TasksPage> {
               ),
               child: TextField(
                 controller: _searchController,
+                style: TextStyle(color: AppColors.textPrimaryOf(context)),
                 decoration: InputDecoration(
                   hintText: 'Search tasks by title...',
                   hintStyle: TextStyle(
@@ -567,7 +570,7 @@ class _TasksPageState extends State<TasksPage> {
                       ),
                     ),
                     onPressed: _clearAllFilters,
-                    backgroundColor: AppColors.cardPurple,
+                    backgroundColor: AppColors.cardPurpleOf(context),
                     side: BorderSide.none,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -583,17 +586,17 @@ class _TasksPageState extends State<TasksPage> {
                     size: 15,
                     color: _isOverdue == true
                         ? Colors.red.shade700
-                        : Colors.grey.shade600,
+                        : AppColors.textSecondaryOf(context),
                   ),
                   label: const Text('Overdue'),
                   selected: _isOverdue == true,
                   selectedColor: Colors.red.shade50,
                   checkmarkColor: Colors.red.shade700,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surfaceOf(context),
                   side: BorderSide(
                     color: _isOverdue == true
                         ? Colors.red.shade300
-                        : Colors.grey.shade300,
+                        : AppColors.borderOf(context),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -602,7 +605,7 @@ class _TasksPageState extends State<TasksPage> {
                     fontSize: 12,
                     color: _isOverdue == true
                         ? Colors.red.shade900
-                        : AppColors.textSecondary,
+                        : AppColors.textSecondaryOf(context),
                     fontWeight: _isOverdue == true
                         ? FontWeight.w700
                         : FontWeight.w500,
@@ -624,11 +627,11 @@ class _TasksPageState extends State<TasksPage> {
                   selected: _selectedPriority == 'high',
                   selectedColor: const Color(0xFFFEF2F2),
                   checkmarkColor: AppColors.priorityHigh,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surfaceOf(context),
                   side: BorderSide(
                     color: _selectedPriority == 'high'
                         ? AppColors.priorityHigh.withValues(alpha: 0.5)
-                        : Colors.grey.shade300,
+                        : AppColors.borderOf(context),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -640,7 +643,7 @@ class _TasksPageState extends State<TasksPage> {
                         : FontWeight.w500,
                     color: _selectedPriority == 'high'
                         ? AppColors.priorityHigh
-                        : AppColors.textSecondary,
+                        : AppColors.textSecondaryOf(context),
                   ),
                   onSelected: (selected) {
                     setState(
@@ -660,11 +663,11 @@ class _TasksPageState extends State<TasksPage> {
                   selected: _selectedPriority == 'medium',
                   selectedColor: const Color(0xFFFFFBEB),
                   checkmarkColor: AppColors.priorityMedium,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surfaceOf(context),
                   side: BorderSide(
                     color: _selectedPriority == 'medium'
                         ? AppColors.priorityMedium.withValues(alpha: 0.5)
-                        : Colors.grey.shade300,
+                        : AppColors.borderOf(context),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -676,7 +679,7 @@ class _TasksPageState extends State<TasksPage> {
                         : FontWeight.w500,
                     color: _selectedPriority == 'medium'
                         ? AppColors.priorityMedium
-                        : AppColors.textSecondary,
+                        : AppColors.textSecondaryOf(context),
                   ),
                   onSelected: (selected) {
                     setState(
@@ -696,11 +699,11 @@ class _TasksPageState extends State<TasksPage> {
                   selected: _selectedPriority == 'low',
                   selectedColor: const Color(0xFFF0F9FF),
                   checkmarkColor: AppColors.priorityLow,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surfaceOf(context),
                   side: BorderSide(
                     color: _selectedPriority == 'low'
                         ? AppColors.priorityLow.withValues(alpha: 0.5)
-                        : Colors.grey.shade300,
+                        : AppColors.borderOf(context),
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -712,7 +715,7 @@ class _TasksPageState extends State<TasksPage> {
                         : FontWeight.w500,
                     color: _selectedPriority == 'low'
                         ? AppColors.priorityLow
-                        : AppColors.textSecondary,
+                        : AppColors.textSecondaryOf(context),
                   ),
                   onSelected: (selected) {
                     setState(() => _selectedPriority = selected ? 'low' : null);
@@ -730,7 +733,7 @@ class _TasksPageState extends State<TasksPage> {
                       size: 15,
                       color: AppColors.primary,
                     ),
-                    backgroundColor: AppColors.cardPurple,
+                    backgroundColor: AppColors.cardPurpleOf(context),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -995,10 +998,10 @@ class _TasksPageState extends State<TasksPage> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
+          color: isSelected ? AppColors.primary : AppColors.surfaceOf(context),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.grey.shade200,
+            color: isSelected ? AppColors.primary : AppColors.borderOf(context),
           ),
           boxShadow: isSelected
               ? [
@@ -1015,7 +1018,9 @@ class _TasksPageState extends State<TasksPage> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+            color: isSelected
+                ? Colors.white
+                : AppColors.textSecondaryOf(context),
           ),
         ),
       ),
