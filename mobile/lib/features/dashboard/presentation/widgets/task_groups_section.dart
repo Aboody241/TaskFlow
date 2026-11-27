@@ -44,19 +44,19 @@ class TaskGroupsSection extends StatelessWidget {
         // Section Header
         Row(
           children: [
-            const Text(
+            Text(
               'Task Groups',
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimaryOf(context),
               ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.badgePurple,
+                color: AppColors.badgePurpleOf(context),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -76,15 +76,15 @@ class TaskGroupsSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surfaceOf(context),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: AppColors.borderOf(context)),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.folder_open_rounded,
-                  color: Colors.grey.shade400,
+                  color: AppColors.textSecondaryOf(context),
                   size: 28,
                 ),
                 const SizedBox(width: 14),
@@ -92,12 +92,12 @@ class TaskGroupsSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'No task groups yet',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -105,7 +105,7 @@ class TaskGroupsSection extends StatelessWidget {
                         'Create your first project to organize tasks into groups.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: AppColors.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -135,9 +135,9 @@ class TaskGroupsSection extends StatelessWidget {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surfaceOf(context),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.grey.shade200),
+                    border: Border.all(color: AppColors.borderOf(context)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.02),
@@ -170,10 +170,10 @@ class TaskGroupsSection extends StatelessWidget {
                           children: [
                             Text(
                               project.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textPrimaryOf(context),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -183,7 +183,7 @@ class TaskGroupsSection extends StatelessWidget {
                               '${project.tasksCount} Tasks',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey.shade600,
+                                color: AppColors.textSecondaryOf(context),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -204,7 +204,7 @@ class TaskGroupsSection extends StatelessWidget {
                                 value: percentage / 100,
                                 strokeWidth: 3.5,
                                 strokeCap: StrokeCap.round,
-                                backgroundColor: Colors.grey.shade100,
+                                backgroundColor: AppColors.borderOf(context),
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   theme.ringColor,
                                 ),
@@ -212,10 +212,10 @@ class TaskGroupsSection extends StatelessWidget {
                             ),
                             Text(
                               '${percentage.toInt()}%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: AppColors.textPrimaryOf(context),
                               ),
                             ),
                           ],

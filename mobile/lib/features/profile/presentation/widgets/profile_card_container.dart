@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class ProfileCardContainer extends StatelessWidget {
   const ProfileCardContainer({required this.children, super.key});
@@ -10,7 +11,7 @@ class ProfileCardContainer extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7FB),
+        color: AppColors.cardNeutralOf(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: children),

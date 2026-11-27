@@ -13,6 +13,14 @@ abstract class AuthRepository {
 
   Future<UserEntity> getMe();
 
+  Future<UserEntity> updateProfile({required String name});
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  });
+
   Future<void> logout();
 
   Future<void> forgotPassword({required String email});

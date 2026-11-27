@@ -58,6 +58,25 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserEntity> updateProfile({required String name}) async {
+    final userDto = await remoteDataSource.updateProfile(name: name);
+    return userDto.toEntity();
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await remoteDataSource.changePassword(
+      currentPassword: currentPassword,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
+  }
+
+  @override
   Future<void> logout() async {
     try {
       await remoteDataSource.logout();

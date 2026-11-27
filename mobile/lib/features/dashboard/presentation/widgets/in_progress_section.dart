@@ -14,12 +14,6 @@ class InProgressSection extends StatelessWidget {
   final int inProgressCount;
   final List<TaskEntity> tasks;
 
-  static const List<Color> _cardColors = [
-    AppColors.cardBlue,
-    AppColors.cardPeach,
-    AppColors.cardPurple,
-  ];
-
   static const List<Color> _accentColors = [
     Color(0xFF2563EB),
     Color(0xFFF97316),
@@ -34,19 +28,19 @@ class InProgressSection extends StatelessWidget {
         // Section Header
         Row(
           children: [
-            const Text(
+            Text(
               'In Progress',
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimaryOf(context),
               ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.badgePurple,
+                color: AppColors.badgePurpleOf(context),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -67,7 +61,7 @@ class InProgressSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.cardBlue,
+              color: AppColors.cardBlueOf(context),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -82,12 +76,12 @@ class InProgressSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'No active in-progress tasks',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -95,7 +89,7 @@ class InProgressSection extends StatelessWidget {
                         'Start a task from your to-do list to track it here.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade700,
+                          color: AppColors.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -114,7 +108,12 @@ class InProgressSection extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, index) {
                 final task = tasks[index];
-                final bgColor = _cardColors[index % _cardColors.length];
+                final cardColors = [
+                  AppColors.cardBlueOf(context),
+                  AppColors.cardPeachOf(context),
+                  AppColors.cardPurpleOf(context),
+                ];
+                final bgColor = cardColors[index % cardColors.length];
                 final accentColor = _accentColors[index % _accentColors.length];
 
                 return InkWell(
@@ -148,7 +147,7 @@ class InProgressSection extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.grey.shade700,
+                                  color: AppColors.textSecondaryOf(context),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -158,7 +157,7 @@ class InProgressSection extends StatelessWidget {
                               width: 28,
                               height: 28,
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.surfaceOf(context),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Icon(
@@ -172,10 +171,10 @@ class InProgressSection extends StatelessWidget {
                         // Title
                         Text(
                           task.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textPrimaryOf(context),
                             height: 1.25,
                           ),
                           maxLines: 2,
@@ -187,7 +186,7 @@ class InProgressSection extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: 0.65,
                             minHeight: 6,
-                            backgroundColor: Colors.white,
+                            backgroundColor: AppColors.surfaceOf(context),
                             valueColor: AlwaysStoppedAnimation<Color>(
                               accentColor,
                             ),

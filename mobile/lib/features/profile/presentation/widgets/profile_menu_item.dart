@@ -27,7 +27,7 @@ class ProfileMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final titleColor = isDestructive
         ? const Color(0xFFEF4444)
-        : AppColors.textPrimary;
+        : AppColors.textPrimaryOf(context);
 
     return InkWell(
       onTap: onTap,

@@ -233,4 +233,119 @@ class AuthTest extends TestCase
         $user->refresh();
         $this->assertTrue(Hash::check('new-password123', $user->password));
     }
+
+    public function test_authenticated_user_can_update_display_name(): void
+    {
+        $user = User::factory()->create(['name' => 'Old Name']);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->patchJson('/api/v1/auth/me', [
+                'name' => 'New Name',
+            ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Profile updated successfully',
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => 'New Name',
+                        'email' => $user->email,
+                    ],
+                ],
+            ]);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => 'New Name',
+        ]);
+    }
+
+    public function test_update_profile_requires_valid_name(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->patchJson('/api/v1/auth/me', [
+                'name' => '',
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['name']);
+    }
+
+    public function test_authenticated_user_can_change_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('old-password123'),
+        ]);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/v1/auth/change-password', [
+                'current_password' => 'old-password123',
+                'password' => 'new-password456',
+                'password_confirmation' => 'new-password456',
+            ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'message' => 'Password updated successfully',
+            ]);
+
+        $user->refresh();
+        $this->assertTrue(Hash::check('new-password456', $user->password));
+    }
+
+    public function test_change_password_rejects_incorrect_current_password(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('old-password123'),
+        ]);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/v1/auth/change-password', [
+                'current_password' => 'wrong-current',
+                'password' => 'new-password456',
+                'password_confirmation' => 'new-password456',
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['current_password']);
+    }
+
+    public function test_change_password_validates_confirmation_and_min_length(): void
+    {
+        $user = User::factory()->create([
+            'password' => Hash::make('old-password123'),
+        ]);
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/v1/auth/change-password', [
+                'current_password' => 'old-password123',
+                'password' => 'short',
+                'password_confirmation' => 'mismatch',
+            ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_unauthenticated_user_cannot_update_profile_or_change_password(): void
+    {
+        $this->patchJson('/api/v1/auth/me', ['name' => 'Test'])
+            ->assertStatus(401);
+
+        $this->postJson('/api/v1/auth/change-password', [
+            'current_password' => 'old-password123',
+            'password' => 'new-password456',
+            'password_confirmation' => 'new-password456',
+        ])->assertStatus(401);
+    }
 }

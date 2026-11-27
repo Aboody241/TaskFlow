@@ -16,7 +16,7 @@ class ProjectFormDialog extends StatefulWidget {
     return showModalBottomSheet<Map<String, String?>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Traits\ApiResponse;
@@ -82,6 +84,42 @@ class AuthController extends Controller
         return $this->successResponse([
             'user' => new UserResource($request->user()),
         ], 'Profile retrieved successfully');
+    }
+
+    /**
+     * Update the authenticated user's profile display name.
+     */
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update([
+            'name' => $request->validated('name'),
+        ]);
+
+        return $this->successResponse([
+            'user' => new UserResource($user->fresh()),
+        ], 'Profile updated successfully');
+    }
+
+    /**
+     * Change the authenticated user's password.
+     */
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return $this->errorResponse('The given data was invalid.', 422, [
+                'current_password' => ['The provided current password is incorrect.'],
+            ]);
+        }
+
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+        ])->save();
+
+        return $this->successResponse(null, 'Password updated successfully');
     }
 
     /**

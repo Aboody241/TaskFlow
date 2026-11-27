@@ -120,6 +120,7 @@ void main() async {
       taskRepository: taskRepository,
       dashboardCubit: dashboardCubit,
       dashboardRepository: dashboardRepository,
+      preferences: prefs,
     ),
   );
 }
@@ -135,6 +136,7 @@ class TaskFlowApp extends StatelessWidget {
     required this.taskRepository,
     required this.dashboardCubit,
     required this.dashboardRepository,
+    this.preferences,
     super.key,
   });
 
@@ -147,6 +149,7 @@ class TaskFlowApp extends StatelessWidget {
   final TaskRepository taskRepository;
   final DashboardCubit dashboardCubit;
   final DashboardRepository dashboardRepository;
+  final SharedPreferences? preferences;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +164,9 @@ class TaskFlowApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+          BlocProvider<ThemeCubit>(
+            create: (_) => ThemeCubit(preferences: preferences),
+          ),
           BlocProvider<AuthCubit>.value(value: authCubit),
           BlocProvider<ProjectsCubit>.value(value: projectsCubit),
           BlocProvider<TasksCubit>.value(value: tasksCubit),

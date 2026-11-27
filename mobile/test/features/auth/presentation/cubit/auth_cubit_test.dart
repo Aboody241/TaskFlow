@@ -145,5 +145,47 @@ void main() {
       act: (cubit) => cubit.logout(),
       expect: () => [const AuthLoading(), const Unauthenticated()],
     );
+
+    blocTest<AuthCubit, AuthState>(
+      'updateDisplayName updates user via repository and emits Authenticated',
+      seed: () => const Authenticated(testUser),
+      build: () {
+        when(
+          () => mockRepository.updateProfile(name: 'New Name'),
+        ).thenAnswer((_) async => testUser.copyWith(name: 'New Name'));
+        return AuthCubit(repository: mockRepository);
+      },
+      act: (cubit) => cubit.updateDisplayName('New Name'),
+      expect: () => [Authenticated(testUser.copyWith(name: 'New Name'))],
+      verify: (_) {
+        verify(() => mockRepository.updateProfile(name: 'New Name')).called(1);
+      },
+    );
+
+    test('changePassword delegates to repository', () async {
+      when(
+        () => mockRepository.changePassword(
+          currentPassword: 'old-password',
+          password: 'new-password123',
+          passwordConfirmation: 'new-password123',
+        ),
+      ).thenAnswer((_) async {});
+
+      final cubit = AuthCubit(repository: mockRepository);
+      await cubit.changePassword(
+        currentPassword: 'old-password',
+        newPassword: 'new-password123',
+        confirmPassword: 'new-password123',
+      );
+
+      verify(
+        () => mockRepository.changePassword(
+          currentPassword: 'old-password',
+          password: 'new-password123',
+          passwordConfirmation: 'new-password123',
+        ),
+      ).called(1);
+      await cubit.close();
+    });
   });
 }

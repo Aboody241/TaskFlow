@@ -26,7 +26,7 @@ class MainShellPage extends StatelessWidget {
   Future<void> _showCreateSheet(BuildContext context) async {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -40,17 +40,17 @@ class MainShellPage extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppColors.borderOf(sheetCtx),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'Create New',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimaryOf(sheetCtx),
                 ),
               ),
               const SizedBox(height: 18),
@@ -214,7 +214,7 @@ class MainShellPage extends StatelessWidget {
         elevation: 8,
         notchMargin: 8,
         shape: const CircularNotchedRectangle(),
-        color: Colors.white,
+        color: AppColors.surfaceOf(context),
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
         child: SizedBox(

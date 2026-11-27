@@ -70,12 +70,25 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  /// Update current user display name.
-  void updateDisplayName(String newName) {
+  /// Update current user display name on the server and refresh state.
+  Future<void> updateDisplayName(String newName) async {
+    final updatedUser = await repository.updateProfile(name: newName);
     if (state is Authenticated) {
-      final current = (state as Authenticated).user;
-      emit(Authenticated(current.copyWith(name: newName)));
+      emit(Authenticated(updatedUser));
     }
+  }
+
+  /// Change the authenticated user's password on the server.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    await repository.changePassword(
+      currentPassword: currentPassword,
+      password: newPassword,
+      passwordConfirmation: confirmPassword,
+    );
   }
 
   /// Revoke credentials and log out.

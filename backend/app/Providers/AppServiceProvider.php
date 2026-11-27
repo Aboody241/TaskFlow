@@ -26,10 +26,6 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        if (config('app.env') === 'production' || env('FORCE_HTTPS', false)) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
-        }
-
         ResetPassword::createUrlUsing(function (User $user, string $token) {
             return config('app.frontend_url', config('app.url')).'/reset-password?token='.$token.'&email='.urlencode($user->email);
         });

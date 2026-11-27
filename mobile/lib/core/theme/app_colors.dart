@@ -36,4 +36,44 @@ class AppColors {
   static const Color cardPurple = Color(0xFFF4F0FF);
   static const Color cardNeutral = Color(0xFFF6F7FB);
   static const Color badgePurple = Color(0xFFECE7FE);
+
+  // Dark mode equivalents
+  static const Color textPrimaryDark = Color(0xFFF8FAFC);
+  static const Color textSecondaryDark = Color(0xFF94A3B8);
+  static const Color cardNeutralDark = Color(0xFF1E293B);
+  static const Color borderDark = Color(0xFF334155);
+  static const Color cardBlueDark = Color(0xFF172554);
+  static const Color cardPeachDark = Color(0xFF2E1E1A);
+  static const Color cardPurpleDark = Color(0xFF241B3A);
+  static const Color badgePurpleDark = Color(0xFF2E2252);
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color textPrimaryOf(BuildContext context) =>
+      isDark(context) ? textPrimaryDark : textPrimary;
+
+  static Color textSecondaryOf(BuildContext context) =>
+      isDark(context) ? textSecondaryDark : textSecondary;
+
+  static Color surfaceOf(BuildContext context) =>
+      isDark(context) ? surfaceDark : backgroundLight;
+
+  static Color cardNeutralOf(BuildContext context) =>
+      isDark(context) ? cardNeutralDark : cardNeutral;
+
+  static Color borderOf(BuildContext context) =>
+      isDark(context) ? borderDark : Colors.grey.shade200;
+
+  static Color cardBlueOf(BuildContext context) =>
+      isDark(context) ? cardBlueDark : cardBlue;
+
+  static Color cardPeachOf(BuildContext context) =>
+      isDark(context) ? cardPeachDark : cardPeach;
+
+  static Color cardPurpleOf(BuildContext context) =>
+      isDark(context) ? cardPurpleDark : cardPurple;
+
+  static Color badgePurpleOf(BuildContext context) =>
+      isDark(context) ? badgePurpleDark : badgePurple;
 }

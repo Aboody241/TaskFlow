@@ -48,12 +48,12 @@ class TaskTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: task.isOverdue
               ? AppColors.priorityHigh.withValues(alpha: 0.3)
-              : Colors.grey.shade200,
+              : AppColors.borderOf(context),
           width: task.isOverdue ? 1.5 : 1.0,
         ),
         boxShadow: [

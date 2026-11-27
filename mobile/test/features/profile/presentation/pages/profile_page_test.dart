@@ -73,6 +73,9 @@ void main() {
     ) async {
       when(() => mockAuthCubit.state).thenReturn(const Authenticated(testUser));
       when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(
+        () => mockAuthCubit.updateDisplayName('Abdullah New'),
+      ).thenAnswer((_) async {});
 
       await tester.pumpWidget(buildTestableWidget());
       await tester.pumpAndSettle();
@@ -92,6 +95,41 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockAuthCubit.updateDisplayName('Abdullah New')).called(1);
+    });
+
+    testWidgets('tapping Change Password submits to AuthCubit', (tester) async {
+      when(() => mockAuthCubit.state).thenReturn(const Authenticated(testUser));
+      when(() => mockAuthCubit.stream).thenAnswer((_) => const Stream.empty());
+      when(
+        () => mockAuthCubit.changePassword(
+          currentPassword: 'old-password',
+          newPassword: 'new-password123',
+          confirmPassword: 'new-password123',
+        ),
+      ).thenAnswer((_) async {});
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Change Password'));
+      await tester.pumpAndSettle();
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'old-password');
+      await tester.enterText(fields.at(1), 'new-password123');
+      await tester.enterText(fields.at(2), 'new-password123');
+
+      await tester.tap(find.text('Update Password'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockAuthCubit.changePassword(
+          currentPassword: 'old-password',
+          newPassword: 'new-password123',
+          confirmPassword: 'new-password123',
+        ),
+      ).called(1);
+      expect(find.text('Password updated successfully'), findsOneWidget);
     });
 
     testWidgets('tapping Logout triggers confirmation and calls logout', (

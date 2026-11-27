@@ -18,6 +18,14 @@ abstract class AuthRemoteDataSource {
 
   Future<UserDto> getMe();
 
+  Future<UserDto> updateProfile({required String name});
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  });
+
   Future<void> logout();
 
   Future<void> forgotPassword({required String email});
@@ -71,7 +79,42 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     final data =
         (response.data as Map<String, dynamic>)['data'] as Map<String, dynamic>;
-    return UserDto.fromJson(data);
+    final userJson = data['user'] is Map<String, dynamic>
+        ? data['user'] as Map<String, dynamic>
+        : data;
+    return UserDto.fromJson(userJson);
+  }
+
+  @override
+  Future<UserDto> updateProfile({required String name}) async {
+    final response = await client.send(
+      (dio) => dio.patch(ApiEndpoints.me, data: {'name': name}),
+    );
+
+    final data =
+        (response.data as Map<String, dynamic>)['data'] as Map<String, dynamic>;
+    final userJson = data['user'] is Map<String, dynamic>
+        ? data['user'] as Map<String, dynamic>
+        : data;
+    return UserDto.fromJson(userJson);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    await client.send(
+      (dio) => dio.post(
+        ApiEndpoints.changePassword,
+        data: {
+          'current_password': currentPassword,
+          'password': password,
+          'password_confirmation': passwordConfirmation,
+        },
+      ),
+    );
   }
 
   @override

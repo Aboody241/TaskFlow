@@ -115,6 +115,51 @@ void main() {
       verify(() => mockRemoteDataSource.getMe()).called(1);
     });
 
+    test(
+      'updateProfile delegates to remote data source and returns entity',
+      () async {
+        const updatedDto = UserDto(
+          id: 'user-1',
+          name: 'Updated Name',
+          email: 'user@example.com',
+        );
+        when(
+          () => mockRemoteDataSource.updateProfile(name: 'Updated Name'),
+        ).thenAnswer((_) async => updatedDto);
+
+        final result = await repository.updateProfile(name: 'Updated Name');
+
+        expect(result.name, 'Updated Name');
+        verify(
+          () => mockRemoteDataSource.updateProfile(name: 'Updated Name'),
+        ).called(1);
+      },
+    );
+
+    test('changePassword delegates to remote data source', () async {
+      when(
+        () => mockRemoteDataSource.changePassword(
+          currentPassword: 'old-password',
+          password: 'new-password123',
+          passwordConfirmation: 'new-password123',
+        ),
+      ).thenAnswer((_) async {});
+
+      await repository.changePassword(
+        currentPassword: 'old-password',
+        password: 'new-password123',
+        passwordConfirmation: 'new-password123',
+      );
+
+      verify(
+        () => mockRemoteDataSource.changePassword(
+          currentPassword: 'old-password',
+          password: 'new-password123',
+          passwordConfirmation: 'new-password123',
+        ),
+      ).called(1);
+    });
+
     test('isAuthenticated delegates to token storage', () async {
       when(() => mockTokenStorage.hasToken()).thenAnswer((_) async => true);
 

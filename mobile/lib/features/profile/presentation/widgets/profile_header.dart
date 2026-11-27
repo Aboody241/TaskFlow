@@ -113,10 +113,10 @@ class ProfileHeader extends StatelessWidget {
           children: [
             Text(
               displayName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimaryOf(context),
               ),
             ),
             const SizedBox(width: 6),
