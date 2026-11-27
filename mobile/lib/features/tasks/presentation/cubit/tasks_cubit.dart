@@ -97,10 +97,11 @@ class TasksCubit extends Cubit<TasksState> {
         if (tasks.length < _perPage) {
           _hasReachedMax = true;
         }
-        final isFromCache = tasks.any((t) => t.isFromCache);
+        final orderedTasks = _sortCompletedLast(tasks);
+        final isFromCache = orderedTasks.any((t) => t.isFromCache);
         emit(
           TasksLoaded(
-            tasks: tasks,
+            tasks: orderedTasks,
             filterStatus: _currentStatus,
             filterPriority: _currentPriority,
             filterProjectId: _currentProjectId,
@@ -154,7 +155,10 @@ class TasksCubit extends Cubit<TasksState> {
         if (newTasks.length < _perPage) {
           _hasReachedMax = true;
         }
-        final updatedTasks = [...currentState.tasks, ...newTasks];
+        final updatedTasks = _sortCompletedLast([
+          ...currentState.tasks,
+          ...newTasks,
+        ]);
         emit(
           currentState.copyWith(
             tasks: updatedTasks,
@@ -275,5 +279,20 @@ class TasksCubit extends Cubit<TasksState> {
       emit(TasksError('Failed to delete task: ${e.toString()}'));
       return false;
     }
+  }
+
+  /// Places incomplete tasks first and completed tasks at the bottom,
+  /// preserving relative sort order within each group.
+  static List<TaskEntity> _sortCompletedLast(List<TaskEntity> tasks) {
+    final active = <TaskEntity>[];
+    final completed = <TaskEntity>[];
+    for (final task in tasks) {
+      if (task.isCompleted) {
+        completed.add(task);
+      } else {
+        active.add(task);
+      }
+    }
+    return [...active, ...completed];
   }
 }

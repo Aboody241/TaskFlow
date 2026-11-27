@@ -290,5 +290,45 @@ void main() {
       );
       await cubit.close();
     });
+
+    blocTest<TasksCubit, TasksState>(
+      'places completed tasks at the bottom while preserving relative order',
+      build: () {
+        const completedTask = TaskEntity(
+          id: 'task-done',
+          title: 'Done task',
+          status: TaskStatus.completed,
+        );
+        const activeTask2 = TaskEntity(
+          id: 'task-3',
+          title: 'Active task 2',
+          status: TaskStatus.inProgress,
+        );
+        when(
+          () => mockRepository.getTasks(),
+        ).thenAnswer((_) async => [completedTask, testTask, activeTask2]);
+        return TasksCubit(repository: mockRepository);
+      },
+      act: (cubit) => cubit.loadTasks(),
+      expect: () => const [
+        TasksLoading(),
+        TasksLoaded(
+          tasks: [
+            testTask,
+            TaskEntity(
+              id: 'task-3',
+              title: 'Active task 2',
+              status: TaskStatus.inProgress,
+            ),
+            TaskEntity(
+              id: 'task-done',
+              title: 'Done task',
+              status: TaskStatus.completed,
+            ),
+          ],
+          hasReachedMax: true,
+        ),
+      ],
+    );
   });
 }
