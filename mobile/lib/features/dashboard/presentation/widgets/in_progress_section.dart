@@ -102,7 +102,7 @@ class InProgressSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 136,
+            height: 120,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -139,7 +139,7 @@ class InProgressSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Category & Icon
+                        // Category & Circular Check Button
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -155,17 +155,33 @@ class InProgressSection extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceOf(context),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                Icons.work_outline_rounded,
-                                size: 16,
-                                color: accentColor,
+                            GestureDetector(
+                              onTap: onMarkDone != null
+                                  ? () => onMarkDone!(task)
+                                  : null,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: task.isCompleted
+                                      ? AppColors.statusCompleted
+                                      : Colors.transparent,
+                                  border: Border.all(
+                                    color: task.isCompleted
+                                        ? AppColors.statusCompleted
+                                        : accentColor,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: task.isCompleted
+                                    ? const Icon(
+                                        Icons.check_rounded,
+                                        size: 16,
+                                        color: Colors.white,
+                                      )
+                                    : null,
                               ),
                             ),
                           ],
@@ -174,56 +190,13 @@ class InProgressSection extends StatelessWidget {
                         Text(
                           task.title,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimaryOf(context),
                             height: 1.25,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                        ),
-                        // Mark Done Action
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Material(
-                              color: AppColors.surfaceOf(context),
-                              borderRadius: BorderRadius.circular(10),
-                              child: InkWell(
-                                onTap: onMarkDone != null
-                                    ? () => onMarkDone!(task)
-                                    : null,
-                                borderRadius: BorderRadius.circular(10),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle_outline_rounded,
-                                        size: 16,
-                                        color: accentColor,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        'Mark Done',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textPrimaryOf(
-                                            context,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ],
                     ),
