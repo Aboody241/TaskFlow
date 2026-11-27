@@ -24,6 +24,7 @@ class ProfilePage extends StatelessWidget {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
@@ -63,7 +64,7 @@ class ProfilePage extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.badgePurple,
+                        color: AppColors.badgePurpleOf(sheetCtx),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -73,7 +74,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -82,15 +83,15 @@ class ProfilePage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimaryOf(sheetCtx),
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'View account information and edit display name',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSecondaryOf(sheetCtx),
                             ),
                           ),
                         ],
@@ -98,7 +99,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 22),
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSecondaryOf(sheetCtx),
                       onPressed: () => Navigator.of(sheetCtx).pop(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -113,20 +114,20 @@ class ProfilePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
+                      Text(
                         'Display Name',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(sheetCtx),
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: nameController,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimaryOf(sheetCtx),
                         ),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(
@@ -135,18 +136,24 @@ class ProfilePage extends StatelessWidget {
                             color: AppColors.primary,
                           ),
                           filled: true,
-                          fillColor: AppColors.cardNeutral,
+                          fillColor: AppColors.isDark(sheetCtx)
+                              ? AppColors.backgroundDark
+                              : AppColors.cardNeutral,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 14,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -169,26 +176,30 @@ class ProfilePage extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.cardNeutral,
+                          color: AppColors.isDark(sheetCtx)
+                              ? AppColors.backgroundDark
+                              : AppColors.cardNeutral,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.grey.shade200),
+                          border: Border.all(
+                            color: AppColors.borderOf(sheetCtx),
+                          ),
                         ),
                         child: Column(
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.email_outlined,
                                   size: 18,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSecondaryOf(sheetCtx),
                                 ),
                                 const SizedBox(width: 10),
-                                const Text(
+                                Text(
                                   'Email:',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.textSecondaryOf(sheetCtx),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -196,10 +207,10 @@ class ProfilePage extends StatelessWidget {
                                   child: Text(
                                     user?.email ?? 'N/A',
                                     textAlign: TextAlign.end,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.textPrimaryOf(sheetCtx),
                                     ),
                                   ),
                                 ),
@@ -208,18 +219,18 @@ class ProfilePage extends StatelessWidget {
                             const Divider(height: 18),
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.fingerprint_rounded,
                                   size: 18,
-                                  color: AppColors.textSecondary,
+                                  color: AppColors.textSecondaryOf(sheetCtx),
                                 ),
                                 const SizedBox(width: 10),
-                                const Text(
+                                Text(
                                   'User ID:',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.textSecondaryOf(sheetCtx),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -227,10 +238,12 @@ class ProfilePage extends StatelessWidget {
                                   child: Text(
                                     user?.id ?? 'N/A',
                                     textAlign: TextAlign.end,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontFamily: 'monospace',
-                                      color: AppColors.textSecondary,
+                                      color: AppColors.textSecondaryOf(
+                                        sheetCtx,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -343,6 +356,7 @@ class ProfilePage extends StatelessWidget {
 
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
@@ -390,7 +404,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -399,15 +413,15 @@ class ProfilePage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimaryOf(sheetCtx),
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Enter your current and new password',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSecondaryOf(sheetCtx),
                             ),
                           ),
                         ],
@@ -415,7 +429,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, size: 22),
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSecondaryOf(sheetCtx),
                       onPressed: () => Navigator.of(sheetCtx).pop(),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -431,17 +445,26 @@ class ProfilePage extends StatelessWidget {
                       TextFormField(
                         controller: currentPasswordController,
                         obscureText: true,
+                        style: TextStyle(
+                          color: AppColors.textPrimaryOf(sheetCtx),
+                        ),
                         decoration: InputDecoration(
                           labelText: 'Current Password',
                           filled: true,
-                          fillColor: AppColors.cardNeutral,
+                          fillColor: AppColors.isDark(sheetCtx)
+                              ? AppColors.backgroundDark
+                              : AppColors.cardNeutral,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                         ),
                         validator: (val) =>
@@ -451,17 +474,26 @@ class ProfilePage extends StatelessWidget {
                       TextFormField(
                         controller: newPasswordController,
                         obscureText: true,
+                        style: TextStyle(
+                          color: AppColors.textPrimaryOf(sheetCtx),
+                        ),
                         decoration: InputDecoration(
                           labelText: 'New Password',
                           filled: true,
-                          fillColor: AppColors.cardNeutral,
+                          fillColor: AppColors.isDark(sheetCtx)
+                              ? AppColors.backgroundDark
+                              : AppColors.cardNeutral,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                         ),
                         validator: (val) => (val == null || val.length < 8)
@@ -472,17 +504,26 @@ class ProfilePage extends StatelessWidget {
                       TextFormField(
                         controller: confirmPasswordController,
                         obscureText: true,
+                        style: TextStyle(
+                          color: AppColors.textPrimaryOf(sheetCtx),
+                        ),
                         decoration: InputDecoration(
                           labelText: 'Confirm New Password',
                           filled: true,
-                          fillColor: AppColors.cardNeutral,
+                          fillColor: AppColors.isDark(sheetCtx)
+                              ? AppColors.backgroundDark
+                              : AppColors.cardNeutral,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide(color: Colors.grey.shade200),
+                            borderSide: BorderSide(
+                              color: AppColors.borderOf(sheetCtx),
+                            ),
                           ),
                         ),
                         validator: (val) => val != newPasswordController.text
@@ -599,6 +640,7 @@ class ProfilePage extends StatelessWidget {
   Future<void> _confirmLogout(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -614,7 +656,7 @@ class ProfilePage extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppColors.borderOf(sheetCtx),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -632,19 +674,22 @@ class ProfilePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Log Out',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimaryOf(sheetCtx),
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Are you sure you want to log out of TaskFlow?',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondaryOf(sheetCtx),
+                ),
               ),
               const SizedBox(height: 24),
               Row(
@@ -654,7 +699,8 @@ class ProfilePage extends StatelessWidget {
                       onPressed: () => Navigator.of(sheetCtx).pop(),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        side: BorderSide(color: Colors.grey.shade300),
+                        foregroundColor: AppColors.textPrimaryOf(sheetCtx),
+                        side: BorderSide(color: AppColors.borderOf(sheetCtx)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -686,7 +732,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 28),
             ],
           ),
         ),
@@ -697,6 +743,7 @@ class ProfilePage extends StatelessWidget {
   Future<void> _showFAQSheet(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
@@ -713,7 +760,7 @@ class ProfilePage extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: AppColors.borderOf(sheetCtx),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -723,7 +770,7 @@ class ProfilePage extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.cardBlue,
+                      color: AppColors.cardBlueOf(sheetCtx),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -733,7 +780,7 @@ class ProfilePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -742,15 +789,15 @@ class ProfilePage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textPrimaryOf(sheetCtx),
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           'Frequently asked questions and help',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSecondaryOf(sheetCtx),
                           ),
                         ),
                       ],
@@ -758,7 +805,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 22),
-                    color: AppColors.textSecondary,
+                    color: AppColors.textSecondaryOf(sheetCtx),
                     onPressed: () => Navigator.of(sheetCtx).pop(),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -769,10 +816,12 @@ class ProfilePage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.cardNeutral,
+                  color: AppColors.isDark(sheetCtx)
+                      ? AppColors.backgroundDark
+                      : AppColors.cardNeutral,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -780,33 +829,33 @@ class ProfilePage extends StatelessWidget {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimaryOf(sheetCtx),
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'TaskFlow is your personal productivity manager. Create projects, set deadlines, and track your daily tasks effortlessly.',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSecondaryOf(sheetCtx),
                         height: 1.4,
                       ),
                     ),
-                    SizedBox(height: 14),
+                    const SizedBox(height: 14),
                     Text(
                       'Need further help?',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimaryOf(sheetCtx),
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Contact our support team anytime at support@taskflow.app',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSecondaryOf(sheetCtx),
                       ),
                     ),
                   ],
