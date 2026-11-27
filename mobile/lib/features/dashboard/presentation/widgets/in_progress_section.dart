@@ -8,11 +8,13 @@ class InProgressSection extends StatelessWidget {
   const InProgressSection({
     required this.inProgressCount,
     required this.tasks,
+    this.onMarkDone,
     super.key,
   });
 
   final int inProgressCount;
   final List<TaskEntity> tasks;
+  final ValueChanged<TaskEntity>? onMarkDone;
 
   static const List<Color> _accentColors = [
     Color(0xFF2563EB),
@@ -180,19 +182,48 @@ class InProgressSection extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        // Progress track
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: task.status == TaskStatus.inProgress
-                                ? 0.65
-                                : 0.15,
-                            minHeight: 6,
-                            backgroundColor: AppColors.surfaceOf(context),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              accentColor,
+                        // Mark Done Action
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Material(
+                              color: AppColors.surfaceOf(context),
+                              borderRadius: BorderRadius.circular(10),
+                              child: InkWell(
+                                onTap: onMarkDone != null
+                                    ? () => onMarkDone!(task)
+                                    : null,
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: 16,
+                                        color: accentColor,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Mark Done',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimaryOf(
+                                            context,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
                     ),

@@ -11,6 +11,8 @@ import 'package:mobile/features/dashboard/presentation/widgets/task_groups_secti
 import 'package:mobile/features/projects/domain/entities/project_entity.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
+import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
+import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -31,6 +33,13 @@ class _DashboardPageState extends State<DashboardPage> {
       context.read<DashboardCubit>().loadDashboard(),
       context.read<ProjectsCubit>().loadProjects(),
     ]);
+  }
+
+  Future<void> _markTaskDone(TaskEntity task) async {
+    await context.read<TasksCubit>().toggleTaskStatus(task);
+    if (mounted) {
+      await _refreshData();
+    }
   }
 
   @override
@@ -113,6 +122,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     InProgressSection(
                       inProgressCount: state.inProgressTasks.length,
                       tasks: state.inProgressTasks,
+                      onMarkDone: _markTaskDone,
                     ),
                     const SizedBox(height: 26),
 
