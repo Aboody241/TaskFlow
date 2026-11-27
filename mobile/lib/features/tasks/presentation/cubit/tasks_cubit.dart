@@ -22,6 +22,7 @@ class TasksCubit extends Cubit<TasksState> {
   int _currentPage = 1;
   bool _hasReachedMax = false;
   bool _isLoadingMore = false;
+  int _loadRequestId = 0;
 
   String? get currentStatus => _currentStatus;
   String? get currentPriority => _currentPriority;
@@ -62,6 +63,7 @@ class TasksCubit extends Cubit<TasksState> {
     _currentPage = 1;
     _hasReachedMax = false;
     _isLoadingMore = false;
+    final requestId = ++_loadRequestId;
 
     emit(const TasksLoading());
     try {
@@ -76,6 +78,8 @@ class TasksCubit extends Cubit<TasksState> {
         page: _currentPage,
         perPage: _perPage,
       );
+
+      if (requestId != _loadRequestId) return;
 
       if (tasks.isEmpty) {
         emit(
@@ -112,8 +116,10 @@ class TasksCubit extends Cubit<TasksState> {
         );
       }
     } on AppException catch (e) {
+      if (requestId != _loadRequestId) return;
       emit(TasksError(e.message));
     } catch (e) {
+      if (requestId != _loadRequestId) return;
       emit(TasksError('Failed to load tasks: ${e.toString()}'));
     }
   }

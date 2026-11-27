@@ -74,14 +74,7 @@ class _TasksPageState extends State<TasksPage> {
     _selectedProjectId = widget.initialProjectId;
     _scrollController.addListener(_onScroll);
 
-    context.read<TasksCubit>().loadTasks(
-      projectId: _selectedProjectId,
-      status: _selectedStatus,
-      priority: _selectedPriority,
-      overdue: _isOverdue,
-      sort: _selectedSort.field,
-      direction: _selectedSort.direction,
-    );
+    _applyFilters();
     context.read<ProjectsCubit>().loadProjects();
   }
 

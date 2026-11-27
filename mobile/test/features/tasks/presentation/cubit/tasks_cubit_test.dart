@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -222,5 +224,71 @@ void main() {
         ).called(1);
       },
     );
+
+    blocTest<TasksCubit, TasksState>(
+      'loadTasks with clearStatus resets previous status filter to null',
+      build: () {
+        when(
+          () => mockRepository.getTasks(status: 'completed'),
+        ).thenAnswer((_) async => [testTask2]);
+        when(
+          () => mockRepository.getTasks(status: null),
+        ).thenAnswer((_) async => [testTask, testTask2]);
+        return TasksCubit(repository: mockRepository);
+      },
+      act: (cubit) async {
+        await cubit.loadTasks(status: 'completed');
+        await cubit.loadTasks(clearStatus: true);
+      },
+      expect: () => [
+        const TasksLoading(),
+        const TasksLoaded(
+          tasks: [testTask2],
+          filterStatus: 'completed',
+          hasReachedMax: true,
+        ),
+        const TasksLoading(),
+        const TasksLoaded(
+          tasks: [testTask, testTask2],
+          filterStatus: null,
+          hasReachedMax: true,
+        ),
+      ],
+    );
+
+    test('ignores stale out-of-order loadTasks responses', () async {
+      final slowTodoCompleter = Completer<List<TaskEntity>>();
+      final fastAllCompleter = Completer<List<TaskEntity>>();
+
+      when(
+        () => mockRepository.getTasks(status: 'todo'),
+      ).thenAnswer((_) => slowTodoCompleter.future);
+      when(
+        () => mockRepository.getTasks(status: null),
+      ).thenAnswer((_) => fastAllCompleter.future);
+
+      final cubit = TasksCubit(repository: mockRepository);
+
+      final firstCall = cubit.loadTasks(status: 'todo');
+      final secondCall = cubit.loadTasks(clearStatus: true);
+
+      // Second (All Status) finishes first
+      fastAllCompleter.complete([testTask, testTask2]);
+      await secondCall;
+
+      // First (stale To Do) finishes later — must not overwrite All Status
+      slowTodoCompleter.complete([testTask]);
+      await firstCall;
+
+      expect(
+        cubit.state,
+        const TasksLoaded(
+          tasks: [testTask, testTask2],
+          filterStatus: null,
+          hasReachedMax: true,
+        ),
+      );
+      await cubit.close();
+    });
   });
 }

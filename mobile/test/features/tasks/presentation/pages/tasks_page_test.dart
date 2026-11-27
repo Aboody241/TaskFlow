@@ -28,6 +28,23 @@ void main() {
       () => mockProjectsCubit.stream,
     ).thenAnswer((_) => const Stream.empty());
     when(() => mockProjectsCubit.loadProjects()).thenAnswer((_) async {});
+    when(
+      () => mockTasksCubit.loadTasks(
+        status: any(named: 'status'),
+        priority: any(named: 'priority'),
+        projectId: any(named: 'projectId'),
+        search: any(named: 'search'),
+        overdue: any(named: 'overdue'),
+        sort: any(named: 'sort'),
+        direction: any(named: 'direction'),
+        clearStatus: any(named: 'clearStatus'),
+        clearPriority: any(named: 'clearPriority'),
+        clearProjectId: any(named: 'clearProjectId'),
+        clearSearch: any(named: 'clearSearch'),
+        clearOverdue: any(named: 'clearOverdue'),
+        clearSort: any(named: 'clearSort'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   const testTask = TaskEntity(
