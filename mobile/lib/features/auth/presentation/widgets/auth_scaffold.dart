@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile/core/widgets/entrance_motion.dart';
 
 /// Reusable scaffold layout for authentication screens.
 /// Features a brand-purple top header area, light status bar overlay,
-/// and a responsive white rounded card sheet.
+/// and a responsive white rounded card sheet that slides up on entry.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     required this.child,
@@ -37,6 +38,8 @@ class AuthScaffold extends StatelessWidget {
 
               return SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: screenHeight),
                   child: IntrinsicHeight(
@@ -45,16 +48,27 @@ class AuthScaffold extends StatelessWidget {
                       children: [
                         SizedBox(height: topHeaderHeight),
                         Expanded(
-                          child: Container(
-                            width: double.infinity,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(32),
+                          child: EntranceMotion(
+                            duration: const Duration(milliseconds: 500),
+                            fade: false,
+                            slideOffset: const Offset(0, 64),
+                            slideCurve: Curves.easeOutCubic,
+                            child: Container(
+                              width: double.infinity,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(32),
+                                ),
                               ),
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                32,
+                                24,
+                                32,
+                              ),
+                              child: child,
                             ),
-                            padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
-                            child: child,
                           ),
                         ),
                       ],

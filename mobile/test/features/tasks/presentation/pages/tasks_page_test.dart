@@ -242,5 +242,38 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'displays project name in header and filter chip when opened for a project',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MultiBlocProvider(
+              providers: [
+                BlocProvider<TasksCubit>.value(value: mockTasksCubit),
+                BlocProvider<ProjectsCubit>.value(value: mockProjectsCubit),
+              ],
+              child: const TasksPage(
+                initialProjectId: 'proj-42',
+                initialProjectName: 'Mobile Redesign',
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Mobile Redesign'), findsNWidgets(2));
+        expect(find.text('Project Tasks'), findsNothing);
+        expect(find.byIcon(Icons.refresh_rounded), findsNothing);
+        expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Project Settings'), findsOneWidget);
+        expect(find.text('Edit / Rename Project'), findsOneWidget);
+        expect(find.text('Delete Project'), findsOneWidget);
+      },
+    );
   });
 }

@@ -8,18 +8,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_motion.dart';
 import 'package:mobile/core/widgets/animated_count_text.dart';
+import 'package:mobile/core/widgets/app_lottie_empty.dart';
+import 'package:mobile/core/widgets/app_lottie_loader.dart';
+import 'package:mobile/core/widgets/celebration_overlay.dart';
 import 'package:mobile/core/widgets/entrance_motion.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/core/widgets/tap_scale.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:mobile/features/projects/domain/entities/project_entity.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
+import 'package:mobile/features/projects/presentation/widgets/delete_project_dialog.dart';
+import 'package:mobile/features/projects/presentation/widgets/project_form_dialog.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
 import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
 import 'package:mobile/features/tasks/presentation/cubit/tasks_state.dart';
 import 'package:mobile/features/tasks/presentation/widgets/animated_task_list.dart';
 import 'package:mobile/features/tasks/presentation/widgets/task_form_dialog.dart';
-import 'package:mobile/features/tasks/presentation/widgets/tasks_shimmer_list.dart';
 
 enum TaskSortOption {
   newest('created_at', 'desc', 'Newest Created', Icons.schedule_rounded),
@@ -58,9 +63,14 @@ enum TaskSortOption {
 }
 
 class TasksPage extends StatefulWidget {
-  const TasksPage({this.initialProjectId, super.key});
+  const TasksPage({
+    this.initialProjectId,
+    this.initialProjectName,
+    super.key,
+  });
 
   final String? initialProjectId;
+  final String? initialProjectName;
 
   @override
   State<TasksPage> createState() => _TasksPageState();
@@ -72,7 +82,6 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
   final _scrollController = ScrollController();
   Timer? _searchDebounce;
 
-  late final AnimationController _refreshSpinController;
   late final AnimationController _searchBounceController;
   late final AnimationController _resetShakeController;
 
@@ -99,6 +108,9 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
   bool _isSearchFocused = false;
   bool _isFabExtended = true;
   bool _hasLoadedOnce = false;
+  final Map<String, double> _lastProjectPercentages = {};
+  bool? _wasProjectViewAllDone;
+  int _projectCelebrationTrigger = 0;
 
   String? _selectedStatus;
   String? _selectedPriority;
@@ -113,10 +125,13 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
     _scrollController.addListener(_onScroll);
     _searchFocusNode.addListener(_onSearchFocusChanged);
 
-    _refreshSpinController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
+    final projectsState = context.read<ProjectsCubit>().state;
+    if (projectsState is ProjectsLoaded) {
+      for (final p in projectsState.projects) {
+        _lastProjectPercentages[p.id] = p.completionPercentage;
+      }
+    }
+
     _searchBounceController = AnimationController(
       vsync: this,
       duration: AppMotion.entrance,
@@ -145,7 +160,6 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
     _searchController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _refreshSpinController.dispose();
     _searchBounceController.dispose();
     _resetShakeController.dispose();
     super.dispose();
@@ -608,10 +622,194 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
     }).toList();
   }
 
+  ProjectEntity? _resolveProjectEntity(BuildContext context, {bool listen = true}) {
+    final projectId = _selectedProjectId;
+    if (projectId == null) return null;
+
+    final projectsState = listen
+        ? context.watch<ProjectsCubit>().state
+        : context.read<ProjectsCubit>().state;
+    if (projectsState is ProjectsLoaded) {
+      for (final project in projectsState.projects) {
+        if (project.id == projectId) {
+          return project;
+        }
+      }
+    }
+    if (widget.initialProjectName != null &&
+        widget.initialProjectName!.trim().isNotEmpty) {
+      return ProjectEntity(id: projectId, name: widget.initialProjectName!);
+    }
+    return ProjectEntity(id: projectId, name: 'Project');
+  }
+
+  String? _resolveProjectName(BuildContext context) {
+    final project = _resolveProjectEntity(context);
+    if (project == null) return null;
+    if (project.name.trim().isNotEmpty && project.name != 'Project') {
+      return project.name;
+    }
+    return null;
+  }
+
+  Future<void> _showProjectSettingsSheet() async {
+    final project = _resolveProjectEntity(context, listen: false);
+    if (project == null) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: AppColors.surfaceOf(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.borderOf(sheetCtx),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Text(
+                'Project Settings',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimaryOf(sheetCtx),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                leading: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.badgePurpleOf(sheetCtx),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.primary,
+                  ),
+                ),
+                title: const Text(
+                  'Edit / Rename Project',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
+                subtitle: const Text(
+                  'Update project name or description',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                onTap: () async {
+                  Navigator.of(sheetCtx).pop();
+                  await _editCurrentProject(project);
+                },
+              ),
+              const SizedBox(height: 6),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+                leading: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEE4E2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Color(0xFFD92D20),
+                  ),
+                ),
+                title: const Text(
+                  'Delete Project',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: Color(0xFFD92D20),
+                  ),
+                ),
+                subtitle: const Text(
+                  'Remove this project and manage its tasks',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                onTap: () async {
+                  Navigator.of(sheetCtx).pop();
+                  await _deleteCurrentProject(project);
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editCurrentProject(ProjectEntity project) async {
+    final result = await ProjectFormDialog.show(context, project: project);
+    if (result != null && mounted) {
+      final success = await context.read<ProjectsCubit>().updateProject(
+        id: project.id,
+        name: result['name']!,
+        description: result['description'],
+      );
+      if (success && mounted) {
+        _syncRelatedData();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Project updated successfully')),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteCurrentProject(ProjectEntity project) async {
+    final tasksAction = await showDialog<String>(
+      context: context,
+      builder: (context) => DeleteProjectDialog(projectName: project.name),
+    );
+    if (tasksAction != null && mounted) {
+      final success = await context.read<ProjectsCubit>().deleteProject(
+        id: project.id,
+        tasksAction: tasksAction,
+      );
+      if (success && mounted) {
+        try {
+          context.read<DashboardCubit>().loadDashboard();
+        } catch (_) {}
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tasksAction == 'keep'
+                  ? 'Project deleted. Tasks preserved as independent.'
+                  : 'Project and all its tasks were deleted.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
     final reduced = AppMotion.isReduced(context);
+    final projectName = _resolveProjectName(context);
 
     return Scaffold(
       backgroundColor: isDark
@@ -629,7 +827,11 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _selectedProjectId != null ? 'Project Tasks' : 'All Tasks',
+                _selectedProjectId != null
+                    ? (projectName ?? 'Project Tasks')
+                    : 'All Tasks',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -696,48 +898,80 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
               onPressed: _showSortBottomSheet,
             ),
           ),
-          TapScale(
-            child: IconButton(
-              icon: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceOf(context),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.borderOf(context)),
-                ),
-                child: RotationTransition(
-                  turns: _refreshSpinController,
+          if (_selectedProjectId != null)
+            TapScale(
+              child: IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceOf(context),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.borderOf(context)),
+                  ),
                   child: Icon(
-                    Icons.refresh_rounded,
+                    Icons.settings_outlined,
                     size: 20,
                     color: AppColors.textSecondaryOf(context),
                   ),
                 ),
+                tooltip: 'Project Settings',
+                onPressed: _showProjectSettingsSheet,
               ),
-              tooltip: 'Refresh',
-              onPressed: _applyFilters,
             ),
-          ),
           const SizedBox(width: 8),
         ],
       ),
-      floatingActionButton: TapScale(
-        child: FloatingActionButton.extended(
-          heroTag: 'tasks_fab',
-          onPressed: _openCreateDialog,
-          isExtended: _isFabExtended,
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 3,
-          icon: const Icon(Icons.add_rounded),
-          label: const Text(
-            'New Task',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
+      floatingActionButton: BlocBuilder<TasksCubit, TasksState>(
+        builder: (context, state) {
+          if (state is TasksEmpty && !_hasActiveFilters) {
+            return const SizedBox.shrink();
+          }
+          return TapScale(
+            child: FloatingActionButton.extended(
+              heroTag: 'tasks_fab',
+              onPressed: _openCreateDialog,
+              isExtended: _isFabExtended,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 3,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                'New Task',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          );
+        },
       ),
-      body: Column(
-        children: [
+      body: BlocListener<ProjectsCubit, ProjectsState>(
+        listenWhen: (_, current) => current is ProjectsLoaded,
+        listener: (context, state) {
+          if (state is ProjectsLoaded) {
+            var completedAProject = false;
+            for (final project in state.projects) {
+              final prev = _lastProjectPercentages[project.id];
+              _lastProjectPercentages[project.id] =
+                  project.completionPercentage;
+              if (project.tasksCount > 0 &&
+                  prev != null &&
+                  prev < 100 &&
+                  project.completionPercentage >= 100) {
+                // Skip if TasksLoaded already celebrated the current project view.
+                if (_selectedProjectId != project.id ||
+                    _wasProjectViewAllDone != true) {
+                  completedAProject = true;
+                }
+              }
+            }
+            if (completedAProject) {
+              setState(() => _projectCelebrationTrigger++);
+            }
+          }
+        },
+        child: Stack(
+          children: [
+            Column(
+              children: [
           // Search Bar
           EntranceMotion(
             delay: const Duration(milliseconds: 80),
@@ -1036,7 +1270,7 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
                   if (_selectedProjectId != null) ...[
                     const SizedBox(width: 8),
                     InputChip(
-                      label: const Text('Project Filter'),
+                      label: Text(projectName ?? 'Project Filter'),
                       avatar: const Icon(
                         Icons.folder_outlined,
                         size: 15,
@@ -1104,24 +1338,28 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
           Expanded(
             child: BlocConsumer<TasksCubit, TasksState>(
               listener: (context, state) {
-                if (state is TasksLoading) {
-                  if (!AppMotion.isReduced(context) &&
-                      !_refreshSpinController.isAnimating) {
-                    _refreshSpinController.repeat();
-                  }
-                } else {
-                  if (_refreshSpinController.isAnimating) {
-                    _refreshSpinController.stop();
-                    _refreshSpinController.reset();
-                  }
-                }
-
                 if (state is TasksLoaded) {
                   _lastLoadedState = state;
                   _hasLoadedOnce = true;
+
+                  if (_selectedProjectId != null &&
+                      _selectedStatus == null &&
+                      _selectedPriority == null &&
+                      _isOverdue == null &&
+                      _searchController.text.trim().isEmpty) {
+                    final allDone =
+                        state.tasks.isNotEmpty &&
+                        state.tasks.every((t) => t.isCompleted);
+                    final prevAllDone = _wasProjectViewAllDone;
+                    _wasProjectViewAllDone = allDone;
+                    if (prevAllDone == false && allDone) {
+                      setState(() => _projectCelebrationTrigger++);
+                    }
+                  }
                 } else if (state is TasksEmpty) {
                   _lastLoadedState = null;
                   _hasLoadedOnce = true;
+                  _wasProjectViewAllDone = null;
                 }
 
                 if (state is TasksError) {
@@ -1135,7 +1373,7 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
               },
               builder: (context, state) {
                 if (state is TasksLoading && _lastLoadedState == null) {
-                  return const TasksShimmerList();
+                  return const Center(child: AppLottieLoader());
                 }
 
                 if (state is TasksEmpty) {
@@ -1145,32 +1383,26 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.45,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: MediaQuery.of(context).size.height * 0.45,
+                          ),
                           child: Center(
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 32.0,
+                                vertical: 16.0,
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.badgePurpleOf(context),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      _hasActiveFilters
-                                          ? Icons.filter_list_off_rounded
-                                          : Icons.task_alt_rounded,
-                                      size: 40,
-                                      color: AppColors.primary,
-                                    ),
+                                  AppLottieEmpty(
+                                    size: 130,
+                                    fallbackIcon: _hasActiveFilters
+                                        ? Icons.filter_list_off_rounded
+                                        : Icons.task_alt_rounded,
                                   ),
-                                  const SizedBox(height: 18),
+                                  const SizedBox(height: 12),
                                   Text(
                                     _hasActiveFilters
                                         ? 'No matching tasks found'
@@ -1288,7 +1520,11 @@ class _TasksPageState extends State<TasksPage> with TickerProviderStateMixin {
               },
             ),
           ),
-        ],
+              ],
+            ),
+            CelebrationOverlay(trigger: _projectCelebrationTrigger),
+          ],
+        ),
       ),
     );
   }

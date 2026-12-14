@@ -11,12 +11,14 @@ class TaskFormDialog extends StatefulWidget {
     this.task,
     this.initialProjectId,
     this.projects = const [],
+    this.isQuickToday = false,
     super.key,
   });
 
   final TaskEntity? task;
   final String? initialProjectId;
   final List<ProjectEntity> projects;
+  final bool isQuickToday;
 
   /// Convenience helper to display the sheet with standard mobile modal configuration.
   static Future<Map<String, dynamic>?> show(
@@ -24,9 +26,11 @@ class TaskFormDialog extends StatefulWidget {
     TaskEntity? task,
     String? initialProjectId,
     List<ProjectEntity> projects = const [],
+    bool isQuickToday = false,
   }) {
     return showModalBottomSheet<Map<String, dynamic>>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.surfaceOf(context),
       shape: const RoundedRectangleBorder(
@@ -36,6 +40,7 @@ class TaskFormDialog extends StatefulWidget {
         task: task,
         initialProjectId: initialProjectId,
         projects: projects,
+        isQuickToday: isQuickToday,
       ),
     );
   }
@@ -60,10 +65,14 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
     final t = widget.task;
     _titleController = TextEditingController(text: t?.title ?? '');
     _descriptionController = TextEditingController(text: t?.description ?? '');
-    _selectedProjectId = t?.projectId ?? widget.initialProjectId;
+    _selectedProjectId = widget.isQuickToday
+        ? null
+        : (t?.projectId ?? widget.initialProjectId);
     _selectedPriority = t?.priority ?? TaskPriority.medium;
-    _selectedStatus = t?.status ?? TaskStatus.todo;
-    _selectedDueDate = t?.dueDate;
+    _selectedStatus =
+        t?.status ??
+        (widget.isQuickToday ? TaskStatus.inProgress : TaskStatus.todo);
+    _selectedDueDate = widget.isQuickToday ? null : t?.dueDate;
   }
 
   @override
@@ -167,19 +176,25 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isEditing ? 'Edit Task' : 'New Task',
-                          style: const TextStyle(
+                          isEditing
+                              ? 'Edit Task'
+                              : (widget.isQuickToday
+                                    ? "Add Today's Task"
+                                    : 'New Task'),
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(height: 2),
-                        const Text(
-                          'Set title, project, priority, and deadline',
+                        Text(
+                          widget.isQuickToday
+                              ? 'Add a quick task to work on today'
+                              : 'Set title, project, priority, and deadline',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSecondaryOf(context),
                           ),
                         ),
                       ],
@@ -331,9 +346,10 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Project selector
-                        const Text(
-                          'Project Association',
+                        if (!widget.isQuickToday) ...[
+                          // Project selector
+                          const Text(
+                            'Project Association',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -634,6 +650,7 @@ class _TaskFormDialogState extends State<TaskFormDialog> {
                             ),
                           ),
                         ),
+                        ],
                         const SizedBox(height: 12),
                       ],
                     ),

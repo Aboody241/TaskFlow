@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_motion.dart';
+import 'package:mobile/core/widgets/app_lottie_loader.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
 import 'package:mobile/features/tasks/presentation/widgets/task_tile.dart';
 
@@ -177,16 +177,7 @@ class _AnimatedTaskListState extends State<AnimatedTaskList> {
     if (index >= _items.length) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 16.0),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
+        child: Center(child: AppLottieLoader(size: 48)),
       );
     }
 

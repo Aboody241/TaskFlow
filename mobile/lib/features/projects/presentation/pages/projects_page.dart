@@ -10,6 +10,9 @@ import 'package:mobile/features/projects/presentation/widgets/project_card.dart'
 import 'package:mobile/features/projects/presentation/widgets/project_form_dialog.dart';
 import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mobile/core/widgets/app_lottie_empty.dart';
+import 'package:mobile/core/widgets/app_lottie_loader.dart';
+import 'package:mobile/core/widgets/celebration_overlay.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 
 class ProjectsPage extends StatefulWidget {
@@ -20,9 +23,18 @@ class ProjectsPage extends StatefulWidget {
 }
 
 class _ProjectsPageState extends State<ProjectsPage> {
+  final Map<String, double> _lastProjectPercentages = {};
+  int _celebrationTrigger = 0;
+
   @override
   void initState() {
     super.initState();
+    final state = context.read<ProjectsCubit>().state;
+    if (state is ProjectsLoaded) {
+      for (final p in state.projects) {
+        _lastProjectPercentages[p.id] = p.completionPercentage;
+      }
+    }
     context.read<ProjectsCubit>().loadProjects();
   }
 
@@ -116,110 +128,132 @@ class _ProjectsPageState extends State<ProjectsPage> {
         icon: const Icon(Icons.add),
         label: const Text('New Project'),
       ),
-      body: BlocConsumer<ProjectsCubit, ProjectsState>(
-        listener: (context, state) {
-          if (state is ProjectsError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          if (state is ProjectsLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: Stack(
+        children: [
+          BlocConsumer<ProjectsCubit, ProjectsState>(
+            listener: (context, state) {
+              if (state is ProjectsLoaded) {
+                var completedAProject = false;
+                for (final project in state.projects) {
+                  final prev = _lastProjectPercentages[project.id];
+                  _lastProjectPercentages[project.id] =
+                      project.completionPercentage;
+                  if (project.tasksCount > 0 &&
+                      prev != null &&
+                      prev < 100 &&
+                      project.completionPercentage >= 100) {
+                    completedAProject = true;
+                  }
+                }
+                if (completedAProject) {
+                  setState(() => _celebrationTrigger++);
+                }
+              }
 
-          if (state is ProjectsEmpty) {
-            return RefreshIndicator(
-              onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.6,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.folder_open,
-                            size: 72,
-                            color: Colors.grey.shade400,
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'No projects yet',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Create your first project to organize your tasks',
-                            style: TextStyle(color: Colors.grey.shade600),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton.icon(
-                            onPressed: _openCreateDialog,
-                            icon: const Icon(Icons.add),
-                            label: const Text('Create Project'),
-                          ),
-                        ],
-                      ),
-                    ),
+              if (state is ProjectsError) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.message),
+                    backgroundColor: Theme.of(context).colorScheme.error,
                   ),
-                ],
-              ),
-            );
-          }
+                );
+              }
+            },
+            builder: (context, state) {
+              if (state is ProjectsLoading) {
+                return const Center(child: AppLottieLoader());
+              }
 
-          if (state is ProjectsLoaded) {
-            return RefreshIndicator(
-              onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
-              child: Column(
-                children: [
-                  if (state.isFromCache)
-                    const OfflineBanner(
-                      message:
-                          'Offline Mode — Showing cached projects (Read-only)',
-                    ),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 88),
-                      itemCount: state.projects.length,
-                      itemBuilder: (context, index) {
-                        final project = state.projects[index];
-                        return ProjectCard(
-                          project: project,
-                          onTap: () {
-                            // Navigate to tasks filtered by this project
-                            context.push(
-                              '${AppRoutes.tasks}?projectId=${project.id}',
+              if (state is ProjectsEmpty) {
+                return RefreshIndicator(
+                  onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.6,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const AppLottieEmpty(
+                                size: 160,
+                                fallbackIcon: Icons.folder_open,
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'No projects yet',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Create your first project to organize your tasks',
+                                style: TextStyle(color: Colors.grey.shade600),
+                              ),
+                              const SizedBox(height: 24),
+                              ElevatedButton.icon(
+                                onPressed: _openCreateDialog,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Create Project'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              if (state is ProjectsLoaded) {
+                return RefreshIndicator(
+                  onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
+                  child: Column(
+                    children: [
+                      if (state.isFromCache)
+                        const OfflineBanner(
+                          message:
+                              'Offline Mode — Showing cached projects (Read-only)',
+                        ),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(top: 8, bottom: 88),
+                          itemCount: state.projects.length,
+                          itemBuilder: (context, index) {
+                            final project = state.projects[index];
+                            return ProjectCard(
+                              project: project,
+                              onTap: () {
+                                // Navigate to tasks filtered by this project
+                                context.push(
+                                  '${AppRoutes.tasks}?projectId=${project.id}',
+                                );
+                              },
+                              onEdit: () => _openEditDialog(project),
+                              onDelete: () => _confirmDelete(project),
                             );
                           },
-                          onEdit: () => _openEditDialog(project),
-                          onDelete: () => _confirmDelete(project),
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }
+                );
+              }
 
-          return Center(
-            child: ElevatedButton.icon(
-              onPressed: () => context.read<ProjectsCubit>().loadProjects(),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-            ),
-          );
-        },
+              return Center(
+                child: ElevatedButton.icon(
+                  onPressed: () => context.read<ProjectsCubit>().loadProjects(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Try Again'),
+                ),
+              );
+            },
+          ),
+          CelebrationOverlay(trigger: _celebrationTrigger),
+        ],
       ),
     );
   }

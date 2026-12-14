@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mobile/core/widgets/app_lottie_loader.dart';
 import 'package:mobile/core/widgets/offline_banner.dart';
 import 'package:mobile/features/projects/domain/entities/project_entity.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
@@ -50,7 +51,7 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppLottieLoader), findsOneWidget);
     });
 
     testWidgets(

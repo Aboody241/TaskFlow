@@ -45,6 +45,7 @@ dependencies:
   flutter_animate: ^4.5.2
   animations: ^2.1.2
   confetti: ^0.8.0
+  lottie: ^3.6.1
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,7 @@ flutter:
     - assets/onboarding/components/
     - assets/auth/
     - assets/logos/
+    - assets/lotties/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

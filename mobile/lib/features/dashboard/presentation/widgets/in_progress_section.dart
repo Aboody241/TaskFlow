@@ -1,6 +1,8 @@
-import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -9,18 +11,26 @@ import 'package:mobile/core/widgets/animated_count_text.dart';
 import 'package:mobile/core/widgets/entrance_motion.dart';
 import 'package:mobile/core/widgets/tap_scale.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
+import 'package:mobile/features/tasks/presentation/widgets/animated_strikethrough_text.dart';
+import 'package:mobile/features/tasks/presentation/widgets/task_completion_checkbox.dart';
 
 class InProgressSection extends StatelessWidget {
   const InProgressSection({
     required this.inProgressCount,
     required this.tasks,
     this.onMarkDone,
+    this.onAddTask,
     super.key,
   });
 
   final int inProgressCount;
   final List<TaskEntity> tasks;
   final ValueChanged<TaskEntity>? onMarkDone;
+  final VoidCallback? onAddTask;
+
+  static const int _minSlots = 3;
+  static const double _cardWidth = 144.0;
+  static const double _cardHeight = 112.0;
 
   static const List<Color> _accentColors = [
     Color(0xFF2563EB),
@@ -30,6 +40,14 @@ class InProgressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final cardColors = [
+      AppColors.cardBlueOf(context),
+      AppColors.cardPeachOf(context),
+      AppColors.cardPurpleOf(context),
+    ];
+    final slotCount = math.max(_minSlots, tasks.length + 1);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -70,148 +88,52 @@ class InProgressSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        // Smooth transition between empty state and first task card
-        AnimatedSize(
-          duration: AppMotion.durationOf(context, AppMotion.entrance),
-          curve: AppMotion.entranceSlideCurve,
-          alignment: Alignment.topCenter,
-          child: AnimatedSwitcher(
-            duration: AppMotion.durationOf(context, AppMotion.medium),
-            switchInCurve: AppMotion.opacityCurve,
-            switchOutCurve: AppMotion.opacityCurve,
-            child: tasks.isEmpty
-                ? const _InProgressEmptyCard(key: ValueKey<String>('empty'))
-                : SizedBox(
-                    key: const ValueKey<String>('list'),
-                    height: 120,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      itemCount: tasks.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
-                      itemBuilder: (context, index) {
-                        final task = tasks[index];
-                        final cardColors = [
-                          AppColors.cardBlueOf(context),
-                          AppColors.cardPeachOf(context),
-                          AppColors.cardPurpleOf(context),
-                        ];
-                        final bgColor = cardColors[index % cardColors.length];
-                        final accentColor =
-                            _accentColors[index % _accentColors.length];
+        const SizedBox(height: 10),
+        SizedBox(
+          height: _cardHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            itemCount: slotCount,
+            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            itemBuilder: (context, index) {
+              final bgColor = cardColors[index % cardColors.length];
+              final accentColor = _accentColors[index % _accentColors.length];
+              final hasTask = index < tasks.length;
 
-                        return EntranceMotion(
-                          delay: AppMotion.staggerDelay(
-                            context,
-                            index,
-                            base: const Duration(milliseconds: 620),
-                          ),
-                          slideOffset: const Offset(20, 0),
-                          child: TapScale(
-                            child: InkWell(
-                              onTap: () => context.push(AppRoutes.tasks),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                width: 220,
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: bgColor,
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.03,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Category & Circular Check Button
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            task.project?.name ??
-                                                'General Task',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.textSecondaryOf(
-                                                context,
-                                              ),
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        TapScale(
-                                          scale: AppMotion.checkPressScale,
-                                          child: GestureDetector(
-                                            onTap: onMarkDone != null
-                                                ? () => onMarkDone!(task)
-                                                : null,
-                                            child: AnimatedContainer(
-                                              duration: AppMotion.durationOf(
-                                                context,
-                                                AppMotion.fast,
-                                              ),
-                                              width: 24,
-                                              height: 24,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: task.isCompleted
-                                                    ? AppColors.statusCompleted
-                                                    : Colors.transparent,
-                                                border: Border.all(
-                                                  color: task.isCompleted
-                                                      ? AppColors
-                                                            .statusCompleted
-                                                      : accentColor,
-                                                  width: 2,
-                                                ),
-                                              ),
-                                              child: task.isCompleted
-                                                  ? const Icon(
-                                                      Icons.check_rounded,
-                                                      size: 16,
-                                                      color: Colors.white,
-                                                    )
-                                                  : null,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    // Title
-                                    Text(
-                                      task.title,
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimaryOf(context),
-                                        height: 1.25,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+              return EntranceMotion(
+                delay: AppMotion.staggerDelay(
+                  context,
+                  index,
+                  base: const Duration(milliseconds: 620),
+                ),
+                slideOffset: const Offset(0, 18),
+                child: AnimatedSwitcher(
+                  duration: AppMotion.durationOf(context, AppMotion.medium),
+                  switchInCurve: AppMotion.entranceScaleCurve,
+                  switchOutCurve: AppMotion.opacityCurve,
+                  child: hasTask
+                      ? _InProgressTaskCard(
+                          key: ValueKey<String>('task_${tasks[index].id}'),
+                          task: tasks[index],
+                          width: _cardWidth,
+                          height: _cardHeight,
+                          bgColor: bgColor,
+                          accentColor: accentColor,
+                          onMarkDone: onMarkDone,
+                        )
+                      : _InProgressEmptySlotCard(
+                          key: ValueKey<String>('empty_slot_$index'),
+                          width: _cardWidth,
+                          height: _cardHeight,
+                          bgColor: bgColor,
+                          accentColor: accentColor,
+                          isDark: isDark,
+                          onTap: onAddTask ?? () => context.push(AppRoutes.tasks),
+                        ),
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -219,119 +141,307 @@ class InProgressSection extends StatelessWidget {
   }
 }
 
-class _InProgressEmptyCard extends StatefulWidget {
-  const _InProgressEmptyCard({super.key});
+class _InProgressTaskCard extends StatefulWidget {
+  const _InProgressTaskCard({
+    required this.task,
+    required this.width,
+    required this.height,
+    required this.bgColor,
+    required this.accentColor,
+    this.onMarkDone,
+    super.key,
+  });
+
+  final TaskEntity task;
+  final double width;
+  final double height;
+  final Color bgColor;
+  final Color accentColor;
+  final ValueChanged<TaskEntity>? onMarkDone;
 
   @override
-  State<_InProgressEmptyCard> createState() => _InProgressEmptyCardState();
+  State<_InProgressTaskCard> createState() => _InProgressTaskCardState();
 }
 
-class _InProgressEmptyCardState extends State<_InProgressEmptyCard>
+class _InProgressTaskCardState extends State<_InProgressTaskCard>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulseScale;
-  Timer? _pulseTimer;
-  bool _initialized = false;
+  late final AnimationController _completionController;
+  late bool _lastCompleted;
+  bool _showParticles = false;
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
+    _lastCompleted = widget.task.isCompleted;
+    _completionController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 520),
+      duration: AppMotion.celebrateTask,
+      reverseDuration: AppMotion.undoComplete,
+      value: _lastCompleted ? 1.0 : 0.0,
     );
-    _pulseScale = TweenSequence<double>([
-      TweenSequenceItem<double>(
-        tween: Tween<double>(
-          begin: 1.0,
-          end: 1.18,
-        ).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 45,
-      ),
-      TweenSequenceItem<double>(
-        tween: Tween<double>(
-          begin: 1.18,
-          end: 1.0,
-        ).chain(CurveTween(curve: AppMotion.entranceScaleCurve)),
-        weight: 55,
-      ),
-    ]).animate(_pulseController);
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_initialized) return;
-    _initialized = true;
-    if (AppMotion.isReduced(context)) return;
+  void didUpdateWidget(covariant _InProgressTaskCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final isNowCompleted = widget.task.isCompleted;
+    if (oldWidget.task.id != widget.task.id) {
+      _lastCompleted = isNowCompleted;
+      _showParticles = false;
+      _completionController.value = isNowCompleted ? 1.0 : 0.0;
+      return;
+    }
 
-    _pulseTimer = Timer(const Duration(milliseconds: 780), () {
-      if (mounted) {
-        _pulseController.forward();
+    if (isNowCompleted != _lastCompleted) {
+      _lastCompleted = isNowCompleted;
+      if (AppMotion.isReduced(context)) {
+        _showParticles = false;
+        _completionController.value = isNowCompleted ? 1.0 : 0.0;
+        return;
       }
-    });
+
+      if (isNowCompleted) {
+        HapticFeedback.lightImpact();
+        _showParticles = true;
+        _completionController.forward();
+      } else {
+        _showParticles = false;
+        _completionController.reverse();
+      }
+    }
   }
 
   @override
   void dispose() {
-    _pulseTimer?.cancel();
-    _pulseController.dispose();
+    _completionController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final task = widget.task;
     final reduced = AppMotion.isReduced(context);
 
-    return EntranceMotion(
-      delay: const Duration(milliseconds: 620),
-      slideOffset: const Offset(0, 20),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: AppColors.cardBlueOf(context),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          children: [
-            ScaleTransition(
-              scale: reduced
-                  ? const AlwaysStoppedAnimation<double>(1.0)
-                  : _pulseScale,
-              child: const Icon(
-                Icons.info_outline,
-                color: Color(0xFF2563EB),
-                size: 28,
-              ),
+    return TapScale(
+      child: InkWell(
+        onTap: () => context.push(AppRoutes.tasks),
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: AppMotion.durationOf(context, AppMotion.medium),
+          curve: AppMotion.opacityCurve,
+          width: widget.width,
+          height: widget.height,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: task.isCompleted
+                ? Color.lerp(
+                    widget.bgColor,
+                    AppColors.statusCompleted.withValues(alpha: 0.14),
+                    0.45,
+                  )
+                : widget.bgColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: task.isCompleted
+                  ? AppColors.statusCompleted.withValues(alpha: 0.45)
+                  : Colors.transparent,
+              width: 1.5,
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'No active in-progress tasks',
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Animated strikethrough task title
+              AnimatedBuilder(
+                animation: _completionController,
+                builder: (context, _) {
+                  final strikeProgress = reduced
+                      ? (task.isCompleted ? 1.0 : 0.0)
+                      : const Interval(
+                          0.583,
+                          0.917,
+                          curve: Curves.easeOutCubic,
+                        ).transform(_completionController.value);
+
+                  return AnimatedStrikethroughText(
+                    text: task.title,
+                    progress: strikeProgress,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
                       fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.textPrimaryOf(context),
+                      height: 1.25,
                     ),
+                  );
+                },
+              ),
+              // Project subtitle + Bottom-right animated check button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: task.project != null
+                        ? Text(
+                            task.project!.name,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondaryOf(context),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : const SizedBox.shrink(),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Start a task from your to-do list to track it here.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondaryOf(context),
-                    ),
+                  const SizedBox(width: 6),
+                  TaskCompletionCheckbox(
+                    animation: _completionController,
+                    showParticles: _showParticles,
+                    inactiveBorderColor: widget.accentColor,
+                    onTap: widget.onMarkDone != null
+                        ? () => widget.onMarkDone!(task)
+                        : null,
                   ),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
+  }
+}
+
+class _InProgressEmptySlotCard extends StatelessWidget {
+  const _InProgressEmptySlotCard({
+    required this.width,
+    required this.height,
+    required this.bgColor,
+    required this.accentColor,
+    required this.isDark,
+    required this.onTap,
+    super.key,
+  });
+
+  final double width;
+  final double height;
+  final Color bgColor;
+  final Color accentColor;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dashColor = accentColor.withValues(alpha: isDark ? 0.55 : 0.38);
+
+    return TapScale(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: CustomPaint(
+          foregroundPainter: _DashedRRectPainter(
+            radius: 20,
+            color: dashColor,
+            strokeWidth: 1.4,
+            dashLength: 5.0,
+            gapLength: 4.0,
+          ),
+          child: Container(
+            width: width,
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accentColor.withValues(alpha: isDark ? 0.22 : 0.12),
+                  ),
+                  child: Icon(Icons.add_rounded, size: 26, color: accentColor),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  "Add today's tasks",
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimaryOf(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  const _DashedRRectPainter({
+    required this.radius,
+    required this.color,
+    required this.strokeWidth,
+    required this.dashLength,
+    required this.gapLength,
+  });
+
+  final double radius;
+  final Color color;
+  final double strokeWidth;
+  final double dashLength;
+  final double gapLength;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    for (final PathMetric metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dashLength).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashLength + gapLength;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) {
+    return oldDelegate.radius != radius ||
+        oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.dashLength != dashLength ||
+        oldDelegate.gapLength != gapLength;
   }
 }

@@ -134,7 +134,7 @@ class _DashboardHeroCardState extends State<DashboardHeroCard>
       initialScale: AppMotion.heroInitialScale,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(22.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 18.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28.0),
           gradient: const LinearGradient(

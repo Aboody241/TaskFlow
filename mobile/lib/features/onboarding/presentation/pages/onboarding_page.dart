@@ -5,6 +5,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/routing/app_router.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_motion.dart';
+import 'package:mobile/core/widgets/entrance_motion.dart';
 import 'package:mobile/features/onboarding/domain/models/onboarding_item.dart';
 import 'package:mobile/features/onboarding/presentation/widgets/onboarding_action_buttons.dart';
 import 'package:mobile/features/onboarding/presentation/widgets/onboarding_illustration.dart';
@@ -89,7 +91,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final current = _currentIndexNotifier.value;
     if (current < OnboardingPage.items.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
+        duration: AppMotion.durationOf(context, AppMotion.entrance),
         curve: Curves.easeInOutCubic,
       );
     } else {
@@ -102,7 +104,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (current < OnboardingPage.items.length - 1) {
       _pageController.animateToPage(
         OnboardingPage.items.length - 1,
-        duration: const Duration(milliseconds: 350),
+        duration: AppMotion.durationOf(context, AppMotion.entrance),
         curve: Curves.easeInOutCubic,
       );
     } else {
@@ -124,7 +126,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          // Illustration + Text inside PageView with hardware layer caching
+          // Illustration + Text inside PageView with parallax & cross-fade
           Expanded(
             child: PageView.builder(
               controller: _pageController,
@@ -134,49 +136,82 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 _currentIndexNotifier.value = index;
               },
               itemBuilder: (context, index) {
-                return _OnboardingSlideView(
-                  key: ValueKey('slide_$index'),
-                  item: OnboardingPage.items[index],
-                  index: index,
+                return AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _pageController,
+                    _currentIndexNotifier,
+                  ]),
+                  builder: (context, _) {
+                    final page = _pageController.hasClients
+                        ? (_pageController.page ??
+                              _currentIndexNotifier.value.toDouble())
+                        : _currentIndexNotifier.value.toDouble();
+                    final delta = page - index;
+                    final isActive = _currentIndexNotifier.value == index;
+
+                    return _OnboardingSlideView(
+                      key: ValueKey('slide_$index'),
+                      item: OnboardingPage.items[index],
+                      index: index,
+                      pageDelta: delta,
+                      isActive: isActive,
+                    );
+                  },
                 );
               },
             ),
           ),
-          // Isolated Bottom Navigation Area listening to index changes without rebuilding PageView
+          // Isolated Bottom Navigation Area
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(32.0, 0, 32.0, 16.0),
-              child: ValueListenableBuilder<int>(
-                valueListenable: _currentIndexNotifier,
-                builder: (context, currentIndex, _) {
-                  final item = OnboardingPage.items[currentIndex];
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: item.showIndicator
-                            ? OnboardingPageIndicator(
-                                key: const ValueKey('indicator'),
-                                currentIndex: currentIndex,
-                                totalCount: 3,
-                              )
-                            : const SizedBox(
-                                key: ValueKey('empty_indicator'),
-                                height: 4,
-                              ),
-                      ),
-                      const SizedBox(height: 24),
-                      OnboardingActionButtons(
-                        primaryText: item.primaryButtonText,
-                        secondaryText: item.secondaryButtonText,
-                        onPrimaryTap: _onNext,
-                        onSecondaryTap: _onSkipOrSignUp,
-                      ),
-                    ],
-                  );
-                },
+              child: EntranceMotion(
+                delay: const Duration(milliseconds: 600),
+                slideOffset: const Offset(0, 14),
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([
+                    _pageController,
+                    _currentIndexNotifier,
+                  ]),
+                  builder: (context, _) {
+                    final currentIndex = _currentIndexNotifier.value;
+                    final item = OnboardingPage.items[currentIndex];
+                    final pageOffset = _pageController.hasClients
+                        ? (_pageController.page ?? currentIndex.toDouble())
+                        : currentIndex.toDouble();
+
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: AppMotion.durationOf(
+                            context,
+                            const Duration(milliseconds: 200),
+                          ),
+                          child: item.showIndicator
+                              ? OnboardingPageIndicator(
+                                  key: const ValueKey('indicator'),
+                                  currentIndex: currentIndex,
+                                  pageOffset: pageOffset,
+                                  totalCount: 3,
+                                )
+                              : const SizedBox(
+                                  key: ValueKey('empty_indicator'),
+                                  height: 4,
+                                ),
+                        ),
+                        const SizedBox(height: 24),
+                        OnboardingActionButtons(
+                          primaryText: item.primaryButtonText,
+                          secondaryText: item.secondaryButtonText,
+                          onPrimaryTap: _onNext,
+                          onSecondaryTap: _onSkipOrSignUp,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -191,11 +226,15 @@ class _OnboardingSlideView extends StatefulWidget {
   const _OnboardingSlideView({
     required this.item,
     required this.index,
+    required this.pageDelta,
+    required this.isActive,
     super.key,
   });
 
   final OnboardingItem item;
   final int index;
+  final double pageDelta;
+  final bool isActive;
 
   @override
   State<_OnboardingSlideView> createState() => _OnboardingSlideViewState();
@@ -209,6 +248,11 @@ class _OnboardingSlideViewState extends State<_OnboardingSlideView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final reduced = AppMotion.isReduced(context);
+    final textOpacity = reduced
+        ? 1.0
+        : (1.0 - widget.pageDelta.abs() * 1.4).clamp(0.0, 1.0);
+
     return RepaintBoundary(
       child: Column(
         children: [
@@ -217,38 +261,51 @@ class _OnboardingSlideViewState extends State<_OnboardingSlideView>
               svgPath: widget.item.svgPath,
               imagePath: widget.item.effectiveImagePath,
               slideIndex: widget.index,
+              parallaxOffset: widget.pageDelta,
+              isActive: widget.isActive,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(height: 12),
-                Text(
-                  widget.item.title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    height: 1.25,
-                    letterSpacing: -0.3,
+          Opacity(
+            opacity: textOpacity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 12),
+                  EntranceMotion(
+                    delay: const Duration(milliseconds: 450),
+                    slideOffset: const Offset(0, 16),
+                    child: Text(
+                      widget.item.title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                        height: 1.25,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  widget.item.subtitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textSecondary,
-                    height: 1.45,
+                  const SizedBox(height: 12),
+                  EntranceMotion(
+                    delay: const Duration(milliseconds: 530),
+                    slideOffset: const Offset(0, 16),
+                    child: Text(
+                      widget.item.subtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
         ],

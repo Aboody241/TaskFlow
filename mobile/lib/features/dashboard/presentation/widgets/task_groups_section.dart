@@ -4,6 +4,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/theme/app_motion.dart';
 import 'package:mobile/core/widgets/animated_count_text.dart';
 import 'package:mobile/core/widgets/animated_progress_ring.dart';
+import 'package:mobile/core/widgets/app_lottie_empty.dart';
 import 'package:mobile/core/widgets/entrance_motion.dart';
 import 'package:mobile/core/widgets/tap_scale.dart';
 import 'package:mobile/features/projects/domain/entities/project_entity.dart';
@@ -83,48 +84,44 @@ class TaskGroupsSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         if (projects.isEmpty)
           EntranceMotion(
             delay: const Duration(milliseconds: 700),
             slideOffset: const Offset(0, 18),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
               decoration: BoxDecoration(
                 color: AppColors.surfaceOf(context),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: AppColors.borderOf(context)),
               ),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.folder_open_rounded,
-                    color: AppColors.textSecondaryOf(context),
-                    size: 28,
+                  const AppLottieEmpty(
+                    size: 120,
+                    fallbackIcon: Icons.folder_open_rounded,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'No task groups yet',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: AppColors.textPrimaryOf(context),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Create your first project to organize tasks into groups.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondaryOf(context),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 6),
+                  Text(
+                    'No task groups yet',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      color: AppColors.textPrimaryOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Create your first project to organize tasks into groups.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondaryOf(context),
                     ),
                   ),
                 ],
@@ -152,6 +149,7 @@ class TaskGroupsSection extends StatelessWidget {
                 delay: cardDelay,
                 slideOffset: const Offset(0, 20),
                 child: OpenContainer<void>(
+                  useRootNavigator: true,
                   transitionType: ContainerTransitionType.fadeThrough,
                   transitionDuration: AppMotion.durationOf(
                     context,
@@ -167,8 +165,10 @@ class TaskGroupsSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(color: AppColors.borderOf(context)),
                   ),
-                  openBuilder: (context, _) =>
-                      TasksPage(initialProjectId: project.id),
+                  openBuilder: (context, _) => TasksPage(
+                    initialProjectId: project.id,
+                    initialProjectName: project.name,
+                  ),
                   closedBuilder: (context, openContainer) => TapScale(
                     child: InkWell(
                       onTap: openContainer,

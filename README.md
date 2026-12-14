@@ -69,4 +69,4 @@ cd mobile && flutter test
 cd backend && php artisan test --testsuite=Feature
 ```
 
-147 Flutter tests and 55 API tests. The API tests need a PostgreSQL database named `taskflow_testing`; set your username in `phpunit.xml`.
+156 Flutter tests and 55 API tests. The API tests need a PostgreSQL database named `taskflow_testing`; set your username in `phpunit.xml`.

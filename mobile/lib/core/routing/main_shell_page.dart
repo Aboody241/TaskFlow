@@ -40,6 +40,7 @@ class _MainShellPageState extends State<MainShellPage> {
     try {
       await showModalBottomSheet<void>(
         context: context,
+        useRootNavigator: true,
         backgroundColor: AppColors.surfaceOf(context),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -346,7 +347,7 @@ class _NavIconState extends State<_NavIcon>
   @override
   Widget build(BuildContext context) {
     final targetColor = widget.isSelected
-        ? AppColors.primary
+        ? const Color.fromARGB(255, 126, 84, 251)
         : Colors.grey.shade400;
     final reduced = AppMotion.isReduced(context);
 

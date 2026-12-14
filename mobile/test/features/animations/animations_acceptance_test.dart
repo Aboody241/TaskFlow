@@ -4,18 +4,26 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mobile/core/theme/theme_cubit.dart';
+import 'package:mobile/core/widgets/app_lottie_empty.dart';
+import 'package:mobile/core/widgets/app_lottie_loader.dart';
 import 'package:mobile/features/auth/domain/entities/user_entity.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:mobile/features/auth/presentation/cubit/auth_state.dart';
+import 'package:mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:mobile/features/auth/presentation/pages/register_page.dart';
+import 'package:mobile/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mobile/features/dashboard/domain/entities/dashboard_entity.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:mobile/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:mobile/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
+import 'package:mobile/features/projects/domain/entities/project_entity.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_cubit.dart';
 import 'package:mobile/features/projects/presentation/cubit/projects_state.dart';
+import 'package:mobile/features/projects/presentation/pages/projects_page.dart';
 import 'package:mobile/features/tasks/domain/entities/task_entity.dart';
 import 'package:mobile/features/tasks/domain/repositories/task_repository.dart';
 import 'package:mobile/features/tasks/presentation/cubit/tasks_cubit.dart';
@@ -331,6 +339,305 @@ void main() {
         await tester.tap(find.byType(Switch));
         await tester.pump();
         verify(() => mockThemeCubit.toggleTheme()).called(1);
+      },
+    );
+  });
+
+  group('Lottie animations (loading, empty, project celebration)', () {
+    testWidgets('uses loadin.json for loading and emptystatus.json for empty states', (
+      tester,
+    ) async {
+      when(() => mockProjectsCubit.state).thenReturn(const ProjectsLoading());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider<ProjectsCubit>.value(
+            value: mockProjectsCubit,
+            child: const ProjectsPage(),
+          ),
+        ),
+      );
+      expect(find.byType(AppLottieLoader), findsOneWidget);
+
+      when(() => mockProjectsCubit.state).thenReturn(const ProjectsEmpty());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BlocProvider<ProjectsCubit>.value(
+            value: mockProjectsCubit,
+            child: const ProjectsPage(key: ValueKey('empty_projects')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppLottieEmpty), findsOneWidget);
+    });
+
+    testWidgets(
+      'plays balloon confetti Lottie when all tasks in a project finish',
+      (tester) async {
+        final projectsController = StreamController<ProjectsState>.broadcast();
+        const incompleteProject = ProjectEntity(
+          id: 'p-1',
+          name: 'Launch',
+          tasksCount: 3,
+          completedTasksCount: 2,
+          completionPercentage: 66.7,
+        );
+        const completedProject = ProjectEntity(
+          id: 'p-1',
+          name: 'Launch',
+          tasksCount: 3,
+          completedTasksCount: 3,
+          completionPercentage: 100.0,
+        );
+
+        var current = const ProjectsLoaded([incompleteProject]);
+        when(() => mockProjectsCubit.state).thenAnswer((_) => current);
+        when(
+          () => mockProjectsCubit.stream,
+        ).thenAnswer((_) => projectsController.stream);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BlocProvider<ProjectsCubit>.value(
+              value: mockProjectsCubit,
+              child: const ProjectsPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(Lottie), findsNothing);
+
+        current = const ProjectsLoaded([completedProject]);
+        projectsController.add(current);
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(Lottie), findsOneWidget);
+
+        await tester.pumpAndSettle();
+        expect(find.byType(Lottie), findsNothing);
+
+        await projectsController.close();
+      },
+    );
+
+    testWidgets(
+      'InProgressSection generates a new empty slot when all 3 slots are filled',
+      (tester) async {
+        const tasks = [
+          TaskEntity(id: '1', title: 'Task 1', status: TaskStatus.inProgress),
+          TaskEntity(id: '2', title: 'Task 2', status: TaskStatus.inProgress),
+          TaskEntity(id: '3', title: 'Task 3', status: TaskStatus.inProgress),
+        ];
+        const dash = DashboardEntity(
+          totalTasks: 3,
+          completedTasks: 0,
+          inProgressTasks: 3,
+          todoTasks: 0,
+          overdueTasks: 0,
+          completionPercentage: 0,
+          upcomingTasks: [],
+        );
+
+        when(() => mockDashboardCubit.state).thenReturn(
+          const DashboardLoaded(dashboard: dash, inProgressTasks: tasks),
+        );
+        when(
+          () => mockDashboardCubit.stream,
+        ).thenAnswer((_) => const Stream.empty());
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthCubit>.value(value: mockAuthCubit),
+              BlocProvider<DashboardCubit>.value(value: mockDashboardCubit),
+              BlocProvider<ProjectsCubit>.value(value: mockProjectsCubit),
+            ],
+            child: const MaterialApp(home: DashboardPage()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Scroll horizontal list to reveal the 4th generated empty slot.
+        await tester.drag(
+          find.byType(ListView).at(1),
+          const Offset(-400, 0),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text("Add today's tasks"), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'InProgressSection plays check-done animation and waits before refreshing',
+      (tester) async {
+        const task = TaskEntity(
+          id: 't-home-1',
+          title: 'Home In Progress Task',
+          status: TaskStatus.inProgress,
+        );
+        const dash = DashboardEntity(
+          totalTasks: 1,
+          completedTasks: 0,
+          inProgressTasks: 1,
+          todoTasks: 0,
+          overdueTasks: 0,
+          completionPercentage: 0,
+          upcomingTasks: [],
+        );
+
+        when(() => mockDashboardCubit.state).thenReturn(
+          const DashboardLoaded(dashboard: dash, inProgressTasks: [task]),
+        );
+        when(
+          () => mockDashboardCubit.stream,
+        ).thenAnswer((_) => const Stream.empty());
+        when(
+          () => mockTaskRepository.updateTaskStatus(
+            id: 't-home-1',
+            status: 'completed',
+          ),
+        ).thenAnswer((_) async => task.copyWith(status: TaskStatus.completed));
+        when(
+          () => mockTaskRepository.getTasks(
+            search: any(named: 'search'),
+            status: any(named: 'status'),
+            priority: any(named: 'priority'),
+            projectId: any(named: 'projectId'),
+            overdue: any(named: 'overdue'),
+            sort: any(named: 'sort'),
+            direction: any(named: 'direction'),
+            page: any(named: 'page'),
+            perPage: any(named: 'perPage'),
+          ),
+        ).thenAnswer((_) async => []);
+
+        final tasksCubit = TasksCubit(repository: mockTaskRepository);
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthCubit>.value(value: mockAuthCubit),
+              BlocProvider<DashboardCubit>.value(value: mockDashboardCubit),
+              BlocProvider<ProjectsCubit>.value(value: mockProjectsCubit),
+              BlocProvider<TasksCubit>.value(value: tasksCubit),
+            ],
+            child: const MaterialApp(home: DashboardPage()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Only initState loadDashboard call so far.
+        verify(() => mockDashboardCubit.loadDashboard()).called(1);
+
+        await tester.tap(find.byType(TaskCompletionCheckbox).first);
+        await tester.pump(const Duration(milliseconds: 200));
+
+        // Data save runs immediately, but dashboard refresh waits for animation.
+        verify(
+          () => mockTaskRepository.updateTaskStatus(
+            id: 't-home-1',
+            status: 'completed',
+          ),
+        ).called(1);
+        verifyNever(() => mockDashboardCubit.loadDashboard());
+
+        await tester.pumpAndSettle();
+        verify(() => mockDashboardCubit.loadDashboard()).called(1);
+
+        await tasksCubit.close();
+      },
+    );
+  });
+
+  group('Phase 8-10 Onboarding & Auth Motion & UI', () {
+    testWidgets('Onboarding settles cleanly under reduced motion', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(home: OnboardingPage()),
+        ),
+      );
+      final settledFrames = await tester.pumpAndSettle();
+
+      expect(settledFrames, 1);
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+    });
+
+    testWidgets(
+      'RegisterPage shows live password match check and Egyptian phone hint',
+      (tester) async {
+        when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+        when(
+          () => mockAuthCubit.stream,
+        ).thenAnswer((_) => const Stream.empty());
+
+        await tester.pumpWidget(
+          BlocProvider<AuthCubit>.value(
+            value: mockAuthCubit,
+            child: const MaterialApp(home: RegisterPage()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Egyptian phone hint updated in Phase 10
+        expect(find.text('+20 100 123 4567'), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+
+        await tester.enterText(
+          find.byKey(const Key('register_password_input')),
+          'Password123!',
+        );
+        await tester.enterText(
+          find.byKey(const Key('register_password_confirmation_input')),
+          'Password123!',
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'LoginPage and RegisterPage have no overflow with keyboard on small viewport',
+      (tester) async {
+        when(() => mockAuthCubit.state).thenReturn(const Unauthenticated());
+        when(
+          () => mockAuthCubit.stream,
+        ).thenAnswer((_) => const Stream.empty());
+
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 568),
+              viewInsets: EdgeInsets.only(bottom: 280),
+            ),
+            child: BlocProvider<AuthCubit>.value(
+              value: mockAuthCubit,
+              child: const MaterialApp(home: LoginPage()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // Submit empty form to exercise submit-only shake without crash.
+        await tester.ensureVisible(
+          find.byKey(const Key('login_submit_button')),
+        );
+        await tester.tap(find.byKey(const Key('login_submit_button')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
       },
     );
   });
